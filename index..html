@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AgroLivraison 🌾</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#050d04;--bg2:#0b160a;--bg3:#111e10;--bg4:#162114;
+  --border:#1b3019;--border2:#264523;--border-glow:#3a7232;
+  --g1:#7ee040;--g2:#5ab82e;--g3:#3d8520;
+  --gold:#f0c04a;--teal:#3ed4c8;--red:#f06858;--purple:#b088f8;--blue:#5ab4e8;
+  --tx:#d8efd0;--tx2:#7aaa6a;--tx3:#3e6038;
+  --card-bg:rgba(11,22,10,0.85);
+  --hdr-h:58px;--nav-h:62px;
+  --radius:16px;--radius-sm:10px;
+  --shadow:0 4px 24px rgba(0,0,0,.5);
+  --glow:0 0 20px rgba(126,224,64,.12);
+  --glow2:0 0 40px rgba(126,224,64,.18);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;overscroll-behavior:none}
+body{
+  background:var(--bg);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  color:var(--tx);
+  padding-bottom:var(--nav-h);
+  overflow-x:hidden;
+}
+
+/* ── BACKGROUND ──────────────────────────────── */
+body::before{
+  content:'';
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 0%, rgba(62,132,32,.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, rgba(126,224,64,.07) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(30,60,20,.15) 0%, transparent 70%);
+  pointer-events:none;
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23264523' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events:none;opacity:.4;
+}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ── LAYOUT ──────────────────────────────────── */
+#appWrap{max-width:580px;margin:0 auto;position:relative;z-index:1}
+
+/* ── CARDS ───────────────────────────────────── */
+.card{
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 15px;
+  margin-bottom:10px;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  transition:border-color .2s,box-shadow .2s;
+  animation:fadeUp .35s ease both;
+}
+.card:hover{border-color:var(--border2);}
+.card2{background:rgba(5,15,4,.6);}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* Stagger children cards */
+.page.active .card:nth-child(1){animation-delay:.02s}
+.page.active .card:nth-child(2){animation-delay:.06s}
+.page.active .card:nth-child(3){animation-delay:.10s}
+.page.active .card:nth-child(4){animation-delay:.14s}
+.page.active .card:nth-child(5){animation-delay:.18s}
+.page.active .card:nth-child(6){animation-delay:.22s}
+
+/* ── INPUTS ──────────────────────────────────── */
+input,select,textarea{
+  width:100%;
+  background:rgba(5,12,4,.8);
+  border:1.5px solid var(--border2);
+  border-radius:var(--radius-sm);
+  padding:10px 14px;
+  color:var(--tx);
+  font-size:14px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  box-sizing:border-box;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+  backdrop-filter:blur(8px);
+}
+input.err,select.err,textarea.err{border-color:var(--red)!important;animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--g1);
+  box-shadow:0 0 0 3px rgba(126,224,64,.1);
+}
+textarea{resize:vertical;min-height:60px}
+input[type=file]{color:var(--tx2);cursor:pointer;padding:8px 14px}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.5) sepia(1) saturate(2) hue-rotate(60deg);cursor:pointer}
+select option{background:#111e10;color:var(--tx)}
+
+/* ── LABELS ──────────────────────────────────── */
+.lbl{
+  font-size:10px;color:var(--tx2);margin-bottom:5px;display:block;
+  font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+}
+
+/* ── BUTTONS ─────────────────────────────────── */
+.btn{
+  width:100%;padding:12px;border-radius:12px;border:none;
+  cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13.5px;
+  margin-bottom:8px;display:block;text-align:center;
+  position:relative;overflow:hidden;
+  transition:transform .15s,box-shadow .2s,opacity .15s;
+  letter-spacing:.01em;
+}
+.btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.08) 50%,transparent 60%);
+  transform:translateX(-120%);
+  transition:transform .5s ease;
+}
+.btn:hover::after{transform:translateX(120%)}
+.btn:active{transform:scale(.97);opacity:.85}
+
+.btn-g{background:linear-gradient(135deg,var(--g1),var(--g2));color:#051003;box-shadow:0 4px 16px rgba(126,224,64,.25)}
+.btn-g:hover{box-shadow:0 6px 24px rgba(126,224,64,.4)}
+.btn-b{background:linear-gradient(135deg,#5ab4e8,#3a8fbe);color:#020d14;box-shadow:0 4px 16px rgba(90,180,232,.2)}
+.btn-r{background:linear-gradient(135deg,#f06858,#c04040);color:#fff;box-shadow:0 4px 16px rgba(240,104,88,.2)}
+.btn-y{background:linear-gradient(135deg,var(--gold),#c8962a);color:#080300}
+.btn-d{background:rgba(30,48,25,.9);color:var(--tx);border:1px solid var(--border2)}
+.btn-d:hover{background:rgba(38,69,35,.9)}
+
+.sm{
+  padding:7px 14px;border-radius:8px;border:none;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:12px;
+  transition:opacity .15s,transform .1s;white-space:nowrap;position:relative;overflow:hidden;
+}
+.sm:active{opacity:.75;transform:scale(.96)}
+
+/* ── BADGES & TAGS ───────────────────────────── */
+.badge{border-radius:8px;padding:4px 11px;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.tag{border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;border:1px solid transparent}
+
+/* ── GRID ────────────────────────────────────── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ── SIGNATURE ───────────────────────────────── */
+.sig-wrap{
+  border:1.5px dashed var(--border2);border-radius:var(--radius-sm);
+  overflow:hidden;background:rgba(3,8,3,.8);
+  transition:border-color .2s;
+}
+.sig-wrap:hover{border-color:var(--g1);}
+.sig-canvas{display:block;width:100%;cursor:crosshair;touch-action:none}
+
+/* ── PAGES ───────────────────────────────────── */
+.page{padding:14px 13px 10px;display:none}
+.page.active{display:block;animation:pageSlide .3s ease both}
+@keyframes pageSlide{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ── TOAST ───────────────────────────────────── */
+.toast{
+  position:fixed;top:18px;left:50%;
+  transform:translateX(-50%) translateY(-14px) scale(.9);
+  padding:11px 22px;border-radius:99px;
+  font-weight:700;font-size:13px;z-index:9999;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+  max-width:88vw;text-align:center;pointer-events:none;
+  opacity:0;transition:opacity .25s cubic-bezier(.34,1.56,.64,1),transform .25s cubic-bezier(.34,1.56,.64,1);
+  backdrop-filter:blur(16px);letter-spacing:.01em;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+
+/* ── OVERLAY / SHEET ─────────────────────────── */
+.overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.overlay.open{display:flex}
+.sheet{
+  width:100%;max-width:580px;
+  background:rgba(13,24,12,.95);
+  border:1px solid var(--border2);
+  border-radius:22px 22px 0 0;
+  padding:14px 16px 32px;
+  animation:sheetUp .28s cubic-bezier(.34,1.2,.64,1);
+  backdrop-filter:blur(20px);
+}
+@keyframes sheetUp{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+.handle{width:40px;height:4px;background:var(--border2);border-radius:99px;margin:0 auto 16px}
+
+/* ── HEADER ──────────────────────────────────── */
+.hdr{
+  background:rgba(5,13,4,.8);
+  border-bottom:1px solid var(--border);
+  padding:10px 14px;
+  display:flex;align-items:center;gap:10px;
+  position:sticky;top:0;z-index:60;
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  height:var(--hdr-h);
+  transition:box-shadow .3s;
+}
+.hdr.scrolled{box-shadow:0 4px 20px rgba(0,0,0,.4)}
+
+.logo{
+  width:36px;height:36px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--g1),var(--g3));
+  border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;
+  box-shadow:0 4px 14px rgba(126,224,64,.3);
+  animation:logoPulse 3s ease-in-out infinite;
+}
+@keyframes logoPulse{
+  0%,100%{box-shadow:0 4px 14px rgba(126,224,64,.3)}
+  50%{box-shadow:0 4px 22px rgba(126,224,64,.55)}
+}
+
+/* ── NAV ─────────────────────────────────────── */
+.nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(5,13,4,.92);
+  border-top:1px solid var(--border);
+  display:flex;z-index:100;height:var(--nav-h);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  padding:0 4px;
+}
+.nb{
+  flex:1;padding:5px 2px 6px;border:none;
+  background:transparent;color:var(--tx3);
+  cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+  font-size:9px;font-family:'Plus Jakarta Sans',sans-serif;
+  transition:color .2s;min-width:0;position:relative;
+}
+.nb.on{color:var(--g1);font-weight:700}
+.nb.on .nb-ico{
+  background:rgba(126,224,64,.12);
+  border-radius:10px;
+  transform:scale(1.08) translateY(-2px);
+}
+.nb .nb-ico{
+  width:40px;height:28px;display:flex;align-items:center;
+  justify-content:center;border-radius:8px;
+  transition:background .2s,transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.nb .ico{font-size:19px;line-height:1}
+.nb .lbt{font-size:9.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;letter-spacing:.01em}
+
+/* Active nav underline */
+.nb.on::after{
+  content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:20px;height:2.5px;background:var(--g1);border-radius:99px;
+  animation:navLine .2s ease both;
+}
+@keyframes navLine{from{width:0;opacity:0}to{width:20px;opacity:1}}
+
+/* ── VROW (stock) ────────────────────────────── */
+.vrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(26,48,24,.8)}
+.vrow:last-child{border-bottom:none}
+.vcheck{
+  width:22px;height:22px;border-radius:6px;
+  border:2px solid var(--border2);background:rgba(5,12,4,.8);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:13px;
+  transition:all .2s cubic-bezier(.34,1.56,.64,1);
+}
+.vcheck.ok{background:var(--g1);border-color:var(--g1);color:#040e02;transform:scale(1.1)}
+
+/* ── MODAL ───────────────────────────────────── */
+#modalOverlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);
+  z-index:9999;display:none;align-items:center;justify-content:center;
+  padding:20px;backdrop-filter:blur(6px);
+}
+#modalOverlay.open{display:flex}
+.modal-box{
+  background:rgba(14,26,12,.97);
+  border:1px solid var(--border2);
+  border-radius:20px;padding:28px 20px;
+  max-width:320px;width:100%;
+  box-shadow:0 24px 60px rgba(0,0,0,.7);
+  animation:modalPop .25s cubic-bezier(.34,1.4,.64,1);
+}
+@keyframes modalPop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ── STAT CARDS ──────────────────────────────── */
+.stat-card{
+  flex:1;background:var(--card-bg);border:1px solid var(--border);
+  border-radius:var(--radius);padding:13px 6px;text-align:center;
+  margin-bottom:0;backdrop-filter:blur(12px);
+  transition:border-color .25s,transform .2s,box-shadow .2s;
+  animation:fadeUp .4s ease both;
+  cursor:default;
+}
+.stat-card:hover{border-color:var(--border-glow);transform:translateY(-2px);box-shadow:var(--glow)}
+.stat-num{font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;line-height:1;letter-spacing:-.02em}
+
+/* ── GAUGE BAR ───────────────────────────────── */
+.gauge-track{background:rgba(30,48,25,.8);border-radius:99px;height:14px;overflow:hidden;position:relative;border:1px solid var(--border)}
+.gauge-fill{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.gauge-pct{position:absolute;right:8px;top:0;line-height:14px;font-size:9px;font-weight:700;color:rgba(255,255,255,.9)}
+
+/* ── LIGHT MODE ──────────────────────────────── */
+body.light{background:#edf4ea;color:#0f1e0d}
+body.light::before{background:radial-gradient(ellipse 80% 60% at 10% 0%,rgba(80,160,50,.08) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 90% 100%,rgba(126,224,64,.05) 0%,transparent 50%)}
+body.light::after{opacity:.15}
+body.light .hdr,body.light .card,body.light .nav,body.light .sheet{background:rgba(255,255,255,.9);border-color:#c8ddc4}
+body.light .card2{background:rgba(240,248,237,.8)}
+body.light input,body.light select,body.light textarea{background:rgba(240,248,237,.9);border-color:#a8cca4;color:#0f1e0d}
+body.light .nb{color:#6a8a60}
+body.light .nb.on{color:#3a8020}
+body.light .lbl{color:#4a7040}
+body.light .sig-wrap{background:#f0f8ed;border-color:#a8cca4}
+body.light input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.3)}
+body.light .stat-card{background:rgba(255,255,255,.9)}
+
+/* ── AUTH SCREEN ─────────────────────────────── */
+#authScreen{
+  position:fixed;inset:0;z-index:9000;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;
+  overflow-y:auto;padding-bottom:40px;
+}
+#authScreen.hidden{display:none}
+#appWrap{display:none}
+#appWrap.visible{display:block}
+
+/* Auth animated background */
+.auth-orb{
+  position:fixed;border-radius:50%;filter:blur(80px);
+  pointer-events:none;animation:orbFloat var(--dur,8s) ease-in-out infinite alternate;
+  opacity:.5;
+}
+.auth-orb-1{width:400px;height:400px;background:radial-gradient(circle,rgba(62,132,32,.4),transparent 70%);top:-80px;left:-100px;--dur:9s}
+.auth-orb-2{width:300px;height:300px;background:radial-gradient(circle,rgba(126,224,64,.2),transparent 70%);bottom:-60px;right:-60px;--dur:11s}
+.auth-orb-3{width:200px;height:200px;background:radial-gradient(circle,rgba(240,192,74,.15),transparent 70%);top:40%;left:60%;--dur:7s}
+@keyframes orbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,25px) scale(1.1)}}
+
+.auth-box{width:100%;max-width:420px;padding:0 20px 10px;position:relative;z-index:1}
+.auth-header{
+  display:flex;flex-direction:column;align-items:center;
+  padding:50px 0 32px;animation:authIn .6s ease both;
+}
+.auth-logo{
+  width:72px;height:72px;
+  background:linear-gradient(135deg,var(--g1),var(--g3));
+  border-radius:22px;display:flex;align-items:center;justify-content:center;
+  font-size:38px;margin-bottom:14px;
+  box-shadow:0 8px 32px rgba(126,224,64,.35),0 0 0 0 rgba(126,224,64,.4);
+  animation:logoPop .6s cubic-bezier(.34,1.6,.64,1) .1s both, authLogoPulse 3s ease-in-out 1s infinite;
+}
+@keyframes logoPop{from{transform:scale(0) rotate(-15deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes authLogoPulse{0%,100%{box-shadow:0 8px 32px rgba(126,224,64,.35)}50%{box-shadow:0 8px 40px rgba(126,224,64,.6),0 0 60px rgba(126,224,64,.2)}}
+@keyframes authIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.auth-title{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:30px;font-weight:800;text-align:center;
+  letter-spacing:-.03em;color:var(--tx);
+  animation:authIn .5s ease .15s both;
+}
+.auth-subtitle{
+  font-size:13px;color:var(--tx2);text-align:center;margin-top:5px;
+  animation:authIn .5s ease .2s both;
+}
+
+.auth-form{
+  background:rgba(11,20,10,.85);
+  border:1px solid var(--border2);border-radius:20px;
+  padding:22px 20px;
+  backdrop-filter:blur(20px);
+  animation:authIn .5s ease .25s both;
+}
+.auth-lbl{
+  font-size:10px;color:var(--tx2);font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:5px;display:block;
+}
+.auth-inp{
+  width:100%;background:rgba(5,12,4,.9);
+  border:1.5px solid var(--border2);border-radius:10px;
+  padding:12px 14px;color:var(--tx);font-size:14px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+  margin-bottom:12px;box-sizing:border-box;
+}
+.auth-inp:focus{border-color:var(--g1);box-shadow:0 0 0 3px rgba(126,224,64,.1)}
+.auth-inp.err{border-color:var(--red)}
+
+.auth-btn{
+  width:100%;padding:14px;border-radius:13px;border:none;
+  background:linear-gradient(135deg,var(--g1),var(--g2));
+  color:#051003;font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:800;font-size:15px;cursor:pointer;
+  margin-top:6px;
+  position:relative;overflow:hidden;
+  transition:transform .15s,box-shadow .2s;
+  box-shadow:0 4px 20px rgba(126,224,64,.3),0 0 0 0 rgba(126,224,64,.3);
+  letter-spacing:.01em;
+}
+.auth-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.15) 50%,transparent 60%);
+  transform:translateX(-120%);transition:transform .5s ease;
+}
+.auth-btn:hover::after{transform:translateX(120%)}
+.auth-btn:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(126,224,64,.45)}
+.auth-btn:active{transform:scale(.97)}
+
+.auth-link{
+  background:none;border:none;color:var(--g1);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:12px;font-weight:700;cursor:pointer;
+  text-decoration:none;padding:0;
+  position:relative;
+}
+.auth-link::after{
+  content:'';position:absolute;bottom:-1px;left:0;right:100%;
+  height:1px;background:var(--g1);transition:right .2s ease;
+}
+.auth-link:hover::after{right:0}
+
+.auth-avatar-wrap{position:relative;width:88px;height:88px;margin:0 auto 10px;cursor:pointer}
+.auth-avatar{
+  width:88px;height:88px;border-radius:50%;
+  border:2.5px solid var(--border2);
+  background:rgba(20,38,18,.8);
+  display:flex;align-items:center;justify-content:center;
+  font-size:36px;overflow:hidden;
+  transition:border-color .2s,box-shadow .2s;
+}
+.auth-avatar-wrap:hover .auth-avatar{border-color:var(--g1);box-shadow:0 0 20px rgba(126,224,64,.3)}
+.auth-avatar-edit{
+  position:absolute;bottom:2px;right:2px;
+  background:linear-gradient(135deg,var(--g1),var(--g2));
+  border-radius:50%;width:26px;height:26px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;border:2px solid var(--bg);
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+
+.auth-err{
+  background:rgba(240,104,88,.12);border:1px solid rgba(240,104,88,.3);
+  border-radius:10px;padding:10px 14px;
+  font-size:12px;color:#f88;font-weight:600;
+  margin-bottom:10px;text-align:center;
+  display:none;animation:shake .3s ease;
+}
+
+/* ── HEADER BUTTONS ──────────────────────────── */
+.hdr-btn-new{
+  background:linear-gradient(135deg,var(--g1),var(--g2));
+  border:none;color:#040e02;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:11.5px;cursor:pointer;font-weight:800;
+  border-radius:20px;padding:7px 13px;
+  display:flex;align-items:center;gap:5px;white-space:nowrap;
+  box-shadow:0 3px 12px rgba(126,224,64,.3);
+  transition:transform .15s,box-shadow .2s;
+  position:relative;overflow:hidden;
+}
+.hdr-btn-new::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.2) 50%,transparent 60%);
+  transform:translateX(-120%);transition:transform .5s;
+}
+.hdr-btn-new:hover::after{transform:translateX(120%)}
+.hdr-btn-new:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(126,224,64,.45)}
+.hdr-btn-new:active{transform:scale(.96)}
+
+/* ── PAGE TITLES ─────────────────────────────── */
+.page-title{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:22px;font-weight:800;letter-spacing:-.02em;
+  color:var(--tx);
+}
+.page-sub{font-size:12px;color:var(--tx2);margin-top:2px}
+
+/* ── SECTION HEADERS ─────────────────────────── */
+.sec-hdr{
+  font-size:11px;font-weight:700;color:var(--g1);
+  text-transform:uppercase;letter-spacing:.1em;
+  margin-bottom:11px;display:flex;align-items:center;gap:7px;
+}
+.sec-hdr::before{content:'';width:3px;height:13px;background:var(--g1);border-radius:2px;display:inline-block}
+
+/* ── DASH LIST ITEMS ─────────────────────────── */
+.dash-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 0;border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background .15s;
+  border-radius:8px;margin:0 -4px;padding-left:4px;padding-right:4px;
+}
+.dash-item:last-child{border-bottom:none}
+.dash-item:hover{background:rgba(126,224,64,.04)}
+
+/* ── RESPONSIVE ──────────────────────────────── */
+@media(min-width:640px){
+  #appWrap{max-width:680px}.sheet{max-width:680px}
+  .page{padding:18px 20px 16px}.card{padding:16px 18px}.hdr{padding:10px 22px}
+  .nb .ico{font-size:20px}.nav{height:66px}body{padding-bottom:66px}
+}
+@media(min-width:1024px){
+  body{padding-bottom:0}#appWrap{max-width:100%}
+  .nav{position:sticky;top:var(--hdr-h);bottom:auto;height:auto;border-top:none;border-bottom:1px solid var(--border);justify-content:flex-start;padding:0 28px;z-index:50}
+  .nb{flex:none;padding:13px 16px;flex-direction:row;gap:8px;font-size:13px;font-weight:600;height:auto}
+  .nb.on{color:var(--g1)}
+  .nb.on::after{bottom:-1px;width:100%;left:0;transform:none}
+  @keyframes navLine{from{width:0;opacity:0}to{width:100%;opacity:1}}
+  .nb .nb-ico{width:auto;height:auto;background:none!important;transform:none!important}
+  .nb .ico{font-size:17px}.nb .lbt{font-size:13px}
+  #nav-more{display:none}
+  .page{padding:26px 36px 26px;max-width:980px}
+  .hdr{padding:12px 28px}
+}
+@media(min-width:1380px){.page{max-width:1180px;padding:30px 52px}}
+</style>
+</head>
+<body>
+
+<!-- ════════════ ÉCRAN AUTH ════════════ -->
+<div id="authScreen">
+  <div class="auth-orb auth-orb-1"></div>
+  <div class="auth-orb auth-orb-2"></div>
+  <div class="auth-orb auth-orb-3"></div>
+
+  <!-- ── LOGIN ── -->
+  <div id="authLogin" class="auth-box">
+    <div class="auth-header">
+      <div class="auth-logo">🌾</div>
+      <div class="auth-title">AgroLivraison</div>
+      <div class="auth-subtitle">Gestion des livraisons agricoles</div>
+    </div>
+    <div class="auth-form">
+      <div id="loginErr" class="auth-err"></div>
+      <label class="auth-lbl">Email</label>
+      <input class="auth-inp" id="loginEmail" type="email" placeholder="votre@email.com" autocomplete="email"/>
+      <label class="auth-lbl">Mot de passe</label>
+      <div style="position:relative;margin-bottom:12px">
+        <input class="auth-inp" id="loginPwd" type="password" placeholder="••••••••" style="margin-bottom:0;padding-right:46px" autocomplete="current-password"/>
+        <button onclick="togglePwd('loginPwd',this)" style="position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:var(--tx2)">👁️</button>
+      </div>
+      <button class="auth-btn" onclick="doLogin()">Se connecter →</button>
+    </div>
+    <div style="text-align:center;margin-top:18px;font-size:13px;color:var(--tx2)">
+      Pas encore de compte ?&nbsp;
+      <button class="auth-link" onclick="showRegister()">S'inscrire</button>
+    </div>
+  </div>
+
+  <!-- ── INSCRIPTION ── -->
+  <div id="authRegister" class="auth-box" style="display:none;padding-top:20px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;animation:authIn .4s ease both">
+      <button onclick="showLogin()" style="background:rgba(30,48,25,.8);border:1px solid var(--border2);border-radius:10px;padding:7px 12px;color:var(--tx2);font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer">← Retour</button>
+      <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800">Créer un compte</div>
+    </div>
+    <div class="auth-form">
+      <!-- Avatar -->
+      <div class="auth-avatar-wrap" onclick="document.getElementById('regPhotoInp').click()">
+        <div class="auth-avatar" id="regAvatarPreview"><span>🧑</span></div>
+        <div class="auth-avatar-edit">📷</div>
+      </div>
+      <input type="file" id="regPhotoInp" accept="image/*" style="display:none" onchange="previewRegPhoto(this)"/>
+      <div style="text-align:center;font-size:11px;color:var(--tx2);margin-bottom:16px">Photo de profil</div>
+
+      <div class="g2" style="gap:10px;margin-bottom:12px">
+        <div><label class="auth-lbl">Nom *</label><input class="auth-inp" id="regNom" placeholder="Nom" style="margin-bottom:0"/></div>
+        <div><label class="auth-lbl">Prénom *</label><input class="auth-inp" id="regPrenom" placeholder="Prénom" style="margin-bottom:0"/></div>
+      </div>
+      <label class="auth-lbl">N° CNI / Pièce *</label>
+      <input class="auth-inp" id="regCni" placeholder="Ex : CI-123456789"/>
+      <label class="auth-lbl">Téléphone *</label>
+      <input class="auth-inp" id="regTel" type="tel" placeholder="+225 07 00 00 00"/>
+      <label class="auth-lbl">Email *</label>
+      <input class="auth-inp" id="regEmail" type="email" placeholder="votre@email.com"/>
+      <label class="auth-lbl">Date de naissance *</label>
+      <input class="auth-inp" id="regDdn" type="date"/>
+      <label class="auth-lbl">Poste / Fonction *</label>
+      <input class="auth-inp" id="regPoste" placeholder="Ex : Agent ANADER, Superviseur…"/>
+      <label class="auth-lbl">Mot de passe *</label>
+      <div style="position:relative;margin-bottom:12px">
+        <input class="auth-inp" id="regPwd" type="password" placeholder="Min. 4 caractères" style="margin-bottom:0;padding-right:46px"/>
+        <button onclick="togglePwd('regPwd',this)" style="position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:var(--tx2)">👁️</button>
+      </div>
+      <label class="auth-lbl">Confirmer *</label>
+      <input class="auth-inp" id="regPwdConfirm" type="password" placeholder="Répétez le mot de passe"/>
+      <div id="regErr" class="auth-err"></div>
+      <button class="auth-btn" onclick="doRegister()">✅ Créer mon compte</button>
+    </div>
+    <div style="height:24px"></div>
+  </div>
+</div>
+
+<!-- ════════════ APP ════════════ -->
+<div id="appWrap">
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div id="modalOverlay">
+  <div class="modal-box">
+    <div id="modalMsg" style="font-size:14px;font-weight:600;color:var(--tx);margin-bottom:22px;line-height:1.55;text-align:center"></div>
+    <div style="display:flex;gap:10px">
+      <button id="modalCancel" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border2);background:rgba(30,48,25,.8);color:var(--tx2);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s">Annuler</button>
+      <button id="modalOk" style="flex:1;padding:12px;border-radius:12px;border:none;background:var(--red);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .15s">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MORE SHEET -->
+<div class="overlay" id="moreOverlay" onclick="closeMore()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="handle"></div>
+    <div style="font-size:11px;font-weight:700;color:var(--tx2);margin-bottom:14px;text-transform:uppercase;letter-spacing:.1em">Plus d'options</div>
+    <div class="g2" style="gap:9px">
+      <button class="btn btn-g" style="margin:0;padding:13px;font-size:13px" onclick="nav('nouveau');closeMore()">➕ Rapport</button>
+      <button class="btn btn-g" style="margin:0;padding:13px;font-size:13px" onclick="nav('villages');closeMore()">🏘️ Villages</button>
+      <button class="btn btn-b" style="margin:0;padding:13px;font-size:13px" onclick="nav('calendrier');closeMore()">🗓️ Calendrier</button>
+      <button class="btn btn-g" style="margin:0;padding:13px;font-size:13px" onclick="nav('profil');closeMore()">👤 Profil</button>
+      <button class="btn btn-r" style="margin:0;padding:13px;font-size:13px" onclick="nav('corbeille');closeMore()">🗑️ Corbeille</button>
+      <button class="btn btn-d" style="margin:0;padding:13px;font-size:13px" onclick="nav('parametres');closeMore()">⚙️ Paramètres</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="hdr" id="mainHdr">
+  <div class="logo">🌾</div>
+  <div style="flex:1;min-width:0">
+    <div id="hdrTitle" style="font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">AgroLivraison</div>
+    <div id="hdrSub" style="font-size:10.5px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px">Gestion des livraisons agricoles</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-shrink:0;align-items:center">
+    <button onclick="nav('nouveau')" class="hdr-btn-new">✏️ Enregistrer</button>
+    <div id="hdrAvatar" onclick="nav('profil')" style="width:34px;height:34px;border-radius:50%;background:rgba(20,38,18,.8);border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;overflow:hidden;flex-shrink:0;transition:border-color .2s,box-shadow .2s" onmouseover="this.style.borderColor='var(--g1)'" onmouseout="this.style.borderColor='var(--border2)'">🧑</div>
+    <button id="btnBack" onclick="goBack()" style="display:none;background:rgba(126,224,64,.1);border:1px solid rgba(126,224,64,.25);color:var(--g1);font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;cursor:pointer;font-weight:700;border-radius:18px;padding:6px 12px;transition:background .15s">← Retour</button>
+    <button id="btnTheme" onclick="toggleTheme()" style="background:rgba(30,48,25,.8);border:1px solid var(--border2);border-radius:18px;padding:6px 10px;cursor:pointer;font-size:14px;transition:background .15s,border-color .2s" onmouseover="this.style.borderColor='var(--border-glow)'" onmouseout="this.style.borderColor='var(--border2)'">☀️</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="mainNav">
+  <button class="nb on" id="nav-home" onclick="nav('home')"><div class="nb-ico"><span class="ico">🏠</span></div><span class="lbt">Accueil</span></button>
+  <button class="nb" id="nav-stock" onclick="nav('stock')"><div class="nb-ico"><span class="ico">📦</span></div><span class="lbt">Stock</span></button>
+  <button class="nb" id="nav-historique" onclick="nav('historique')"><div class="nb-ico"><span class="ico">📂</span></div><span class="lbt">Historique</span></button>
+  <button class="nb" id="nav-stats" onclick="nav('stats')"><div class="nb-ico"><span class="ico">📊</span></div><span class="lbt">Stats</span></button>
+  <button class="nb" id="nav-more" onclick="openMore()"><div class="nb-ico"><span class="ico">☰</span></div><span class="lbt">Plus</span></button>
+</nav>
+
+<!-- ════════════ PAGE HOME ════════════ -->
+<div class="page active" id="page-home">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+    <div>
+      <div class="page-title">Tableau de bord</div>
+      <div id="dashDate" class="page-sub"></div>
+    </div>
+  </div>
+
+  <!-- Stat cards -->
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <div class="stat-card" style="animation-delay:.04s"><div id="stR" class="stat-num" style="color:var(--g1)">0</div><div style="font-size:10px;color:var(--tx2);margin-top:4px;font-weight:600">Rapports</div></div>
+    <div class="stat-card" style="animation-delay:.08s"><div id="stS" class="stat-num" style="color:var(--gold)">0</div><div style="font-size:10px;color:var(--tx2);margin-top:4px;font-weight:600">Sacs</div></div>
+    <div class="stat-card" style="animation-delay:.12s"><div id="stV" class="stat-num" style="color:var(--blue)">0</div><div style="font-size:10px;color:var(--tx2);margin-top:4px;font-weight:600">Villages</div></div>
+    <div class="stat-card" style="animation-delay:.16s"><div id="stB" class="stat-num" style="color:var(--purple)">0</div><div style="font-size:10px;color:var(--tx2);margin-top:4px;font-weight:600">Bénéf.</div></div>
+  </div>
+
+  <div id="dashStockAlert" style="display:none"></div>
+
+  <div id="dashStockGraphs" style="display:none">
+    <div class="card" style="margin-bottom:10px">
+      <div class="sec-hdr">Suivi du stock en temps réel</div>
+      <div id="dashSacBlock" style="display:none;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:12px;font-weight:700">🟢 Sacs</span>
+          <span id="dashSacLabel" style="font-size:12px;font-weight:700;color:var(--g1)"></span>
+        </div>
+        <div class="gauge-track">
+          <div id="dashSacBar" class="gauge-fill" style="background:linear-gradient(90deg,var(--g1),var(--g2))"></div>
+          <div id="dashSacPct" class="gauge-pct"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px">
+          <span id="dashSacDispo" style="font-size:10px;color:var(--tx2)"></span>
+          <span id="dashSacInit" style="font-size:10px;color:var(--tx2)"></span>
+        </div>
+      </div>
+      <div id="dashEngBlock" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:12px;font-weight:700">🌿 Engrais</span>
+          <span id="dashEngLabel" style="font-size:12px;font-weight:700;color:var(--teal)"></span>
+        </div>
+        <div class="gauge-track">
+          <div id="dashEngBar" class="gauge-fill" style="background:linear-gradient(90deg,var(--teal),#2a9090)"></div>
+          <div id="dashEngPct" class="gauge-pct"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px">
+          <span id="dashEngDispo" style="font-size:10px;color:var(--tx2)"></span>
+          <span id="dashEngInit" style="font-size:10px;color:var(--tx2)"></span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:10px;display:none" id="dashChartCard">
+      <div class="sec-hdr">Évolution des livraisons</div>
+      <canvas id="dashChart" height="140"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-hdr">Dernières livraisons</div>
+    <div id="dashList"></div>
+  </div>
+</div>
+
+<!-- ════════════ PAGE NOUVEAU ════════════ -->
+<div class="page" id="page-nouveau">
+  <div class="page-title" style="margin-bottom:14px">📝 Nouveau Rapport</div>
+  <div class="card"><label class="lbl">Village *</label><input id="villTxt" type="text" placeholder="Tapez le nom du village…" list="villList"/><datalist id="villList"></datalist></div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <label class="lbl" style="margin:0">👤 Bénéficiaires *</label>
+      <button class="sm btn-b" onclick="addBenef()">+ Ajouter</button>
+    </div>
+    <div id="benefList"></div>
+    <div id="benefCollapsed"></div>
+  </div>
+  <div class="card"><label class="lbl">Date *</label><input type="date" id="fDate" readonly style="background:rgba(20,38,18,.5);color:var(--tx2);cursor:default"/></div>
+  <div class="card">
+    <label class="lbl">Qualité *</label>
+    <select id="fType" onchange="updateStockBadge()"><option value="Sac">Sac</option><option value="Engrais">Engrais</option></select>
+    <div id="stockBadge" style="display:none;margin-top:9px;padding:8px 12px;background:rgba(20,38,18,.6);border-radius:9px;font-size:12px;justify-content:space-between;border:1px solid var(--border)"></div>
+  </div>
+  <div class="card"><label class="lbl">Quantité *</label><input type="number" id="fQty" placeholder="Ex : 50" min="1" inputmode="numeric"/></div>
+  <div class="card" id="fEngraisCard" style="display:none"><label class="lbl">🌿 Engrais distribués (kg)</label><input type="number" id="fEngrais" placeholder="Ex : 25" min="0" inputmode="numeric"/><div id="engBadge" style="display:none;margin-top:9px;padding:8px 12px;background:rgba(20,38,18,.6);border-radius:9px;font-size:12px;border:1px solid var(--border)"></div></div>
+  <div class="card"><label class="lbl">Observations</label><textarea id="fNote" placeholder="Remarques…"></textarea></div>
+  <div class="card">
+    <label class="lbl">📷 Photo livraison (optionnel)</label>
+    <input type="file" accept="image/*" id="fPhoto" onchange="previewPhoto(this)"/>
+    <img id="photoPreview" style="display:none;width:100%;border-radius:10px;margin-top:10px;max-height:200px;object-fit:cover;border:1px solid var(--border)"/>
+  </div>
+  <div class="card">
+    <label class="lbl">📍 GPS du village (optionnel)</label>
+    <!-- Saisie manuelle toujours visible -->
+    <div style="display:flex;gap:8px;margin-bottom:9px">
+      <div style="flex:1">
+        <label class="lbl" style="margin-bottom:4px">Latitude</label>
+        <input id="gpsLatManual" placeholder="Ex : 5.345012" inputmode="decimal" style="margin-bottom:0"/>
+      </div>
+      <div style="flex:1">
+        <label class="lbl" style="margin-bottom:4px">Longitude</label>
+        <input id="gpsLngManual" placeholder="Ex : -4.025678" inputmode="decimal" style="margin-bottom:0"/>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:6px">
+      <button class="btn btn-b" style="flex:1;margin:0;padding:10px;font-size:12px" onclick="captureGPS()">📍 Obtenir ma position auto</button>
+      <button class="btn btn-g" style="flex:1;margin:0;padding:10px;font-size:12px" onclick="saveManualGPS()">✅ Valider les coordonnées</button>
+    </div>
+    <div id="gpsResult" style="display:none;font-size:12px;background:rgba(20,38,18,.6);border-radius:10px;padding:10px 13px;border:1px solid var(--border);margin-top:4px"></div>
+  </div>
+  <button class="btn btn-g" onclick="submitRapport()">💾 Enregistrer le rapport</button>
+</div>
+
+<!-- ════════════ PAGE HISTORIQUE ════════════ -->
+<div class="page" id="page-historique">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+    <div class="page-title">📂 Historique</div>
+    <div style="display:flex;gap:7px">
+      <button class="sm btn-d" onclick="exportCSV()">📄 CSV</button>
+      <button class="sm btn-g" onclick="exportExcel()">📊 Excel</button>
+    </div>
+  </div>
+  <div class="card">
+    <input id="srch" placeholder="🔍 Rechercher…" oninput="renderHisto()" style="margin-bottom:9px"/>
+    <div style="display:flex;gap:8px">
+      <button id="btnFiltVill" class="sm btn-d" style="flex:1;padding:10px 8px;font-size:12px" onclick="cycleVillFilter()">🏘️ Tous les villages</button>
+      <select id="fTypeFilt" onchange="renderHisto()" style="flex:1"><option value="">Tous les types</option><option value="Sac">Sac</option><option value="Engrais">Engrais</option></select>
+      <select id="fMois" onchange="renderHisto()" style="flex:1"><option value="">Tous les mois</option></select>
+    </div>
+    <div id="filtVillName" style="font-size:11px;color:var(--g1);margin-top:7px;font-weight:600;display:none"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+    <span id="hCount" style="font-size:12px;color:var(--tx2)"></span>
+    <span id="hSacs" class="badge" style="background:rgba(240,192,74,.12);color:var(--gold)"></span>
+  </div>
+  <div id="histList"></div>
+</div>
+
+<!-- ════════════ PAGE DETAIL ════════════ -->
+<div class="page" id="page-detail">
+  <div class="page-title" style="margin-bottom:13px">📄 Rapport détaillé</div>
+  <div id="detailContent"></div>
+</div>
+
+<!-- ════════════ PAGE STATS ════════════ -->
+<div class="page" id="page-stats">
+  <div class="page-title" style="margin-bottom:13px">📊 Statistiques</div>
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <div class="stat-card"><div id="st1" class="stat-num" style="color:var(--g1)">0</div><div style="font-size:10px;color:var(--tx2);margin-top:4px;font-weight:600">Rapports</div></div>
+    <div class="stat-card"><div id="st2" class="stat-num" style="color:var(--gold)">0</div><div style="font-size:10px;color:var(--tx2);margin-top:4px;font-weight:600">Sacs</div></div>
+    <div class="stat-card"><div id="st3" class="stat-num" style="color:var(--blue)">0</div><div style="font-size:10px;color:var(--tx2);margin-top:4px;font-weight:600">Villages</div></div>
+    <div class="stat-card"><div id="st4" class="stat-num" style="color:var(--purple)">0</div><div style="font-size:10px;color:var(--tx2);margin-top:4px;font-weight:600">Bénéf.</div></div>
+  </div>
+  <div class="card" id="chartCard" style="display:none;margin-bottom:10px">
+    <div class="sec-hdr">Livraisons par mois</div>
+    <canvas id="chartMois" height="180"></canvas>
+  </div>
+  <div id="statsContent"></div>
+</div>
+
+<!-- ════════════ PAGE VILLAGES ════════════ -->
+<div class="page" id="page-villages">
+  <div class="page-title" style="margin-bottom:3px">🏘️ Villages & Agriculteurs</div>
+  <div id="villCount" class="page-sub" style="margin-bottom:12px"></div>
+  <div class="card" style="display:flex;gap:8px;align-items:center">
+    <input id="nvName" placeholder="Nom du nouveau village…" style="flex:1" onkeydown="if(event.key==='Enter')addVillage()"/>
+    <button onclick="addVillage()" style="background:linear-gradient(135deg,var(--g1),var(--g2));color:#040e02;border:none;border-radius:10px;padding:0 16px;height:43px;font-size:22px;cursor:pointer;flex-shrink:0;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;box-shadow:0 3px 12px rgba(126,224,64,.25);transition:transform .15s" onclick="addVillage()">+</button>
+  </div>
+  <div id="villageList"></div>
+</div>
+
+<!-- ════════════ PAGE STOCK ════════════ -->
+<div class="page" id="page-stock">
+  <div class="page-title" style="margin-bottom:3px">📦 Gestion du stock</div>
+  <div class="page-sub" style="margin-bottom:13px">Configurez le stock total puis suivez la distribution.</div>
+  <div class="card">
+    <div class="sec-hdr">Configuration stock</div>
+    <div class="g2" style="margin-bottom:9px">
+      <div><label class="lbl">Nb total de Sacs</label><input type="number" id="cfgSacs" placeholder="Ex : 500" min="0" inputmode="numeric"/></div>
+      <div><label class="lbl">Nb de villages</label><input type="number" id="cfgVill" placeholder="Ex : 20" min="0" inputmode="numeric"/></div>
+    </div>
+    <div style="margin-bottom:9px"><label class="lbl">Nb total d'engrais (kg)</label><input type="number" id="cfgEngrais" placeholder="Ex : 1000" min="0" inputmode="numeric"/></div>
+    <button class="btn btn-g" style="margin:0" onclick="initStock()">🔄 Initialiser / Mettre à jour</button>
+  </div>
+  <div class="card" id="stockSummary" style="display:none">
+    <div class="sec-hdr" style="color:var(--gold)">Résumé du stock</div>
+    <div id="stockSummaryContent"></div>
+  </div>
+  <div class="card" id="stockSuiviCard" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px">
+      <div class="sec-hdr" style="margin-bottom:0">Suivi de distribution</div>
+      <button class="sm btn-d" onclick="resetSuivi()">Réinitialiser</button>
+    </div>
+    <input id="stockSearch" placeholder="🔍 Rechercher un village…" oninput="renderStock()" style="margin-bottom:10px"/>
+    <div style="font-size:11px;color:var(--tx2);margin-bottom:10px">Cochez les villages ayant reçu leurs sacs :</div>
+    <div id="stockSuivi"></div>
+  </div>
+</div>
+
+<!-- ════════════ PAGE CALENDRIER ════════════ -->
+<div class="page" id="page-calendrier">
+  <div class="page-title" style="margin-bottom:13px">🗓️ Calendrier des livraisons</div>
+  <div class="card">
+    <div class="sec-hdr" style="color:var(--blue)">Planifier une livraison</div>
+    <label class="lbl">Village</label>
+    <input type="text" id="pVill" placeholder="Nom du village…" list="villListCal" style="margin-bottom:9px"/>
+    <datalist id="villListCal"></datalist>
+    <label class="lbl">Date prévue</label>
+    <input type="date" id="pDate" style="margin-bottom:9px"/>
+    <div class="g2" style="margin-bottom:9px">
+      <div><label class="lbl">Qualité</label><select id="pType"><option value="Sac">Sac</option><option value="Engrais">Engrais</option></select></div>
+      <div><label class="lbl">Quantité</label><input type="number" id="pQty" placeholder="Ex : 50" min="1" inputmode="numeric"/></div>
+    </div>
+    <label class="lbl">Notes (optionnel)</label>
+    <input id="pNote" placeholder="Remarques…" style="margin-bottom:11px"/>
+    <button class="btn btn-b" style="margin:0" onclick="addPlan()">📅 Planifier</button>
+  </div>
+  <div id="planList" style="margin-top:10px"></div>
+</div>
+
+<!-- ════════════ PAGE PROFIL ════════════ -->
+<div class="page" id="page-profil">
+  <div class="page-title" style="margin-bottom:3px">👤 Mon Profil</div>
+  <div class="page-sub" style="margin-bottom:13px">Ces infos apparaissent dans les PDFs et partages.</div>
+  <div class="card" style="display:flex;align-items:center;gap:14px">
+    <div style="position:relative;cursor:pointer;flex-shrink:0" onclick="document.getElementById('profilPhotoInp').click()">
+      <div id="profilAvatar" style="width:72px;height:72px;border-radius:50%;background:rgba(20,38,18,.8);border:2.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;transition:border-color .2s,box-shadow .2s">🧑</div>
+      <div style="position:absolute;bottom:1px;right:1px;background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;border:2px solid var(--bg)">📷</div>
+    </div>
+    <input type="file" id="profilPhotoInp" accept="image/*" style="display:none" onchange="updateProfilPhoto(this)"/>
+    <div style="min-width:0">
+      <div id="profilAvatarNom" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</div>
+      <div id="profilAvatarPoste" style="font-size:12px;color:var(--tx2);margin-top:2px">—</div>
+      <div style="font-size:11px;color:var(--g1);margin-top:5px;font-weight:600">Appuyer pour changer la photo</div>
+    </div>
+  </div>
+  <div class="g2" style="gap:8px">
+    <div class="card" style="margin-bottom:0"><label class="lbl">Nom</label><input id="pNom" placeholder="Nom de famille"/></div>
+    <div class="card" style="margin-bottom:0"><label class="lbl">Prénom</label><input id="pPrenom" placeholder="Prénom"/></div>
+  </div>
+  <div style="height:8px"></div>
+  <div class="card"><label class="lbl">N° CNI / Pièce</label><input id="pCni" placeholder="CI-123456789"/></div>
+  <div class="card"><label class="lbl">Téléphone</label><input id="pTel" type="tel" placeholder="+225 07 00 00 00"/></div>
+  <div class="card"><label class="lbl">Email</label><input id="pEmail" type="email" placeholder="votre@email.com"/></div>
+  <div class="card"><label class="lbl">Date de naissance</label><input id="pDdn" type="date"/></div>
+  <div class="card"><label class="lbl">Poste / Fonction</label><input id="pPoste" placeholder="Agent ANADER…"/></div>
+  <div class="card"><label class="lbl">Région / Zone</label><input id="pRegion" placeholder="Ex : Région du Bélier"/></div>
+  <div class="card"><label class="lbl">Organisme / Structure</label><input id="pOrg" placeholder="ANADER, FAO, ONG…"/></div>
+  <button class="btn btn-g" onclick="saveProfil()">💾 Sauvegarder le profil</button>
+  <button class="btn btn-r" style="margin-top:4px" onclick="doLogout()">🚪 Se déconnecter</button>
+</div>
+
+<!-- ════════════ PAGE PARAMÈTRES ════════════ -->
+<div class="page" id="page-parametres">
+  <div class="page-title" style="margin-bottom:13px">⚙️ Paramètres</div>
+  <div class="card">
+    <div class="sec-hdr" style="color:var(--g1)">Apparence</div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:13px">Mode sombre / clair</span>
+      <button id="themeBtn" class="sm btn-d" onclick="toggleTheme()">☀️ Mode clair</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-hdr" style="color:var(--blue)">Mot de passe du compte</div>
+    <label class="lbl">Mot de passe actuel</label>
+    <input type="password" id="pwdActuel" placeholder="Mot de passe actuel…" style="margin-bottom:9px"/>
+    <label class="lbl">Nouveau mot de passe</label>
+    <input type="password" id="pwdNouveau" placeholder="Nouveau mot de passe…" style="margin-bottom:9px"/>
+    <label class="lbl">Confirmer</label>
+    <input type="password" id="pwdConfirm" placeholder="Confirmer…" style="margin-bottom:12px"/>
+    <button class="btn btn-b" style="margin:0" onclick="changePassword()">🔒 Changer le mot de passe</button>
+  </div>
+  <div class="card">
+    <div class="sec-hdr" style="color:var(--g1)">Installer l'application</div>
+    <div style="font-size:12px;color:var(--tx2);line-height:1.9">
+      <b>Android (Chrome) :</b> Menu ⋮ → "Ajouter à l'écran d'accueil"<br/>
+      <b>iPhone (Safari) :</b> Bouton Partager ↑ → "Sur l'écran d'accueil"<br/>
+      <b>PC :</b> Icône ⊕ dans la barre d'adresse
+    </div>
+  </div>
+  <div class="card">
+    <div class="sec-hdr" style="color:var(--red)">Zone de danger</div>
+    <button class="btn btn-r" style="margin-bottom:8px" onclick="dangerClear('rapports')">🗑️ Effacer tous les rapports</button>
+    <button class="btn btn-r" style="margin:0" onclick="dangerClear('tout')">💥 Réinitialiser complètement l'app</button>
+  </div>
+</div>
+
+<!-- ════════════ PAGE CORBEILLE ════════════ -->
+<div class="page" id="page-corbeille">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+    <div class="page-title">🗑️ Corbeille</div>
+    <button class="sm btn-r" onclick="viderCorbeille()">💥 Vider la corbeille</button>
+  </div>
+  <div class="page-sub" style="margin-bottom:13px">Les bénéficiaires supprimés sont conservés ici.</div>
+  <div id="corbeilleList"></div>
+</div>
+
+</div><!-- /appWrap -->
+
+<script>
+'use strict';
+/* ══ ÉTAT ══════════════════════════════════════ */
+let rapports=[], villages=[], stock={}, plans=[], profil={}, stockCfg={};
+let suivi={};
+let corbeille=[];
+let curPage='home', curRap=null, photoB64=null, gpsCoords=null;
+let benefs=[{nom:'',prenom:'',cni:'',tel:'',ddn:'',photoRecto:null,photoVerso:null,sig:null}];
+let openVill=null, isDark=true, openBenef=0;
+let filtVillIndex=-1;
+let currentUser=null;
+
+const TYPES=['Sac'];
+const CLR=['#7ee040','#f0c04a','#5ab4e8','#f06858','#b088f8','#3ed4c8','#e8904a','#a4c84a'];
+const NAV_MAP={home:'home',nouveau:'more',historique:'historique',detail:'historique',
+               stats:'stats',villages:'more',stock:'stock',calendrier:'more',profil:'more',parametres:'more',corbeille:'more'};
+
+/* ══ STORAGE (mémoire uniquement) ══ */
+function loadData(){
+  rapports=[]; villages=[]; stock={}; plans=[]; profil={}; stockCfg={}; suivi={}; corbeille=[];
+  isDark=true; applyTheme(false);
+}
+function save(){}
+
+/* ══ MODAL CONFIRM ════ */
+function myConfirm(msg, okLabel='Confirmer', okColor='#f06858'){
+  return new Promise(resolve=>{
+    const ov=document.getElementById('modalOverlay');
+    const msgEl=document.getElementById('modalMsg');
+    const okBtn=document.getElementById('modalOk');
+    const cancelBtn=document.getElementById('modalCancel');
+    msgEl.innerHTML=msg.replace(/\n/g,'<br>');
+    okBtn.textContent=okLabel; okBtn.style.background=okColor;
+    ov.classList.add('open');
+    const cleanup=()=>{ ov.classList.remove('open'); okBtn.onclick=null; cancelBtn.onclick=null; };
+    okBtn.onclick=()=>{ cleanup(); resolve(true); };
+    cancelBtn.onclick=()=>{ cleanup(); resolve(false); };
+  });
+}
+
+const fd=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});}catch{return d;}};
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+let _tT=null;
+function toast(msg,err=false){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.style.background=err?'rgba(240,104,88,.92)':'rgba(62,132,32,.95)';
+  el.style.color='#fff';
+  el.classList.add('show');
+  clearTimeout(_tT); _tT=setTimeout(()=>el.classList.remove('show'),3200);
+}
+
+/* ══ THÈME ═══════════════════════════════════════ */
+function applyTheme(doSave=true){
+  if(document.body) document.body.classList.toggle('light',!isDark);
+  const b1=document.getElementById('themeBtn'), b2=document.getElementById('btnTheme');
+  if(b1) b1.textContent=isDark?'☀️ Mode clair':'🌙 Mode sombre';
+  if(b2) b2.textContent=isDark?'☀️':'🌙';
+  if(doSave) save();
+}
+function toggleTheme(){ isDark=!isDark; applyTheme(); }
+
+/* ══ NAVIGATION ══════════════════════════════════ */
+function nav(p){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  const pg=document.getElementById('page-'+p); if(!pg) return;
+  pg.classList.add('active');
+  document.querySelectorAll('.nb').forEach(e=>e.classList.remove('on'));
+  const nb=document.getElementById('nav-'+(NAV_MAP[p]||p)); if(nb) nb.classList.add('on');
+  document.getElementById('btnBack').style.display=p==='detail'?'inline-block':'none';
+  curPage=p; window.scrollTo(0,0);
+  ({home:renderHome,historique:renderHisto,stats:renderStats,villages:renderVillages,
+    stock:renderStock,calendrier:renderCal,nouveau:initForm,profil:loadProfil,corbeille:renderCorbeille}[p]||function(){})();
+}
+function goBack(){ nav(curPage==='detail'?'historique':'home'); }
+function openMore(){ document.getElementById('moreOverlay').classList.add('open'); }
+function closeMore(){ document.getElementById('moreOverlay').classList.remove('open'); }
+
+/* Header scroll shadow */
+window.addEventListener('scroll',()=>{
+  const hdr=document.getElementById('mainHdr');
+  if(hdr) hdr.classList.toggle('scrolled',window.scrollY>10);
+},{ passive:true });
+
+function handleResize(){
+  const desk=window.innerWidth>=1024;
+  const mb=document.getElementById('nav-more'); if(!mb) return;
+  if(desk){
+    mb.style.display='none';
+    if(!document.getElementById('nav-villages')){
+      const navEl=document.getElementById('mainNav');
+      [['villages','🏘️','Villages'],['calendrier','🗓️','Calendrier'],
+       ['profil','👤','Profil'],['parametres','⚙️','Paramètres'],['corbeille','🗑️','Corbeille']].forEach(([id,ic,lb])=>{
+        const b=document.createElement('button'); b.className='nb'; b.id='nav-'+id;
+        b.innerHTML=`<div class="nb-ico"><span class="ico">${ic}</span></div><span class="lbt">${lb}</span>`; b.onclick=()=>nav(id);
+        navEl.appendChild(b);
+      });
+    }
+  } else {
+    mb.style.display='';
+    ['villages','calendrier','profil','parametres','corbeille'].forEach(id=>{const e=document.getElementById('nav-'+id);if(e&&e.remove)e.remove();});
+  }
+}
+window.addEventListener('resize',handleResize);
+
+/* ══ COUNT-UP ANIMATION ═══════════════════════ */
+function animateCount(el, target){
+  if(!el) return;
+  const start=parseInt(el.textContent)||0;
+  if(start===target) return;
+  const dur=600, step=16;
+  const steps=dur/step;
+  let cur=0;
+  const inc=(target-start)/steps;
+  const timer=setInterval(()=>{
+    cur+=inc;
+    const val=start+Math.round(cur);
+    el.textContent=target>0?Math.min(val,target):Math.max(val,target);
+    if((inc>0&&val>=target)||(inc<0&&val<=target)||(inc===0)){
+      el.textContent=target; clearInterval(timer);
+    }
+  },step);
+}
+
+/* ══ HOME ════════════════════════════════════════ */
+let _dashChart=null;
+async function renderHome(){
+ try{
+  document.getElementById('dashDate').textContent=fd(today());
+  animateCount(document.getElementById('stR'),rapports.length);
+  animateCount(document.getElementById('stS'),rapports.reduce((a,r)=>a+(+r.qty||0),0));
+  animateCount(document.getElementById('stV'),new Set(rapports.map(r=>r.village)).size);
+  animateCount(document.getElementById('stB'),rapports.reduce((a,r)=>a+(r.benefs?.length||0),0));
+
+  const sSac=stock['Sac']||{initial:0,dispo:0};
+  const nbEng=stockCfg.nbEngrais||0;
+  const engDist=rapports.reduce((a,r)=>a+(r.engrais||0),0);
+  const engDispo=Math.max(0,nbEng-engDist);
+  const hasStock=sSac.initial>0||nbEng>0;
+  document.getElementById('dashStockGraphs').style.display=hasStock?'block':'none';
+
+  function setGauge(blockId,barId,pctId,dispoId,initId,labelId,dispo,initial,color,unit=''){
+    const block=document.getElementById(blockId);
+    if(!initial){block.style.display='none';return;}
+    block.style.display='block';
+    const pct=initial>0?Math.round(dispo/initial*100):0;
+    const bar=document.getElementById(barId);
+    bar.style.width=pct+'%';
+    const danger=pct<=20, warn=pct<=40&&pct>20;
+    bar.style.background=danger?'linear-gradient(90deg,#f06858,#c04040)':warn?'linear-gradient(90deg,#f0c04a,#a07820)':color;
+    document.getElementById(pctId).textContent=pct+'%';
+    document.getElementById(dispoId).textContent=`Restant : ${dispo}${unit}`;
+    document.getElementById(initId).textContent=`Total : ${initial}${unit}`;
+    document.getElementById(labelId).textContent=`${dispo} / ${initial}${unit}`;
+    document.getElementById(labelId).style.color=danger?'#f06858':warn?'#f0c04a':color.includes('7ee')?'#7ee040':'#3ed4c8';
+  }
+  setGauge('dashSacBlock','dashSacBar','dashSacPct','dashSacDispo','dashSacInit','dashSacLabel',sSac.dispo,sSac.initial,'linear-gradient(90deg,#7ee040,#4a9e30)');
+  setGauge('dashEngBlock','dashEngBar','dashEngPct','dashEngDispo','dashEngInit','dashEngLabel',engDispo,nbEng,'linear-gradient(90deg,#3ed4c8,#2a9090)',' kg');
+
+  const alerts=[];
+  if(sSac.initial>0&&sSac.dispo/sSac.initial<=0.2) alerts.push(`⚠️ Stock Sacs presque épuisé : ${sSac.dispo} restants !`);
+  if(nbEng>0&&engDispo/nbEng<=0.2) alerts.push(`⚠️ Stock Engrais presque épuisé : ${engDispo} kg restants !`);
+  const alertEl=document.getElementById('dashStockAlert');
+  if(alerts.length){
+    alertEl.style.display='block';
+    alertEl.innerHTML=alerts.map(a=>`<div style="background:rgba(240,104,88,.1);border:1px solid rgba(240,104,88,.3);border-radius:11px;padding:11px 14px;margin-bottom:8px;font-size:12px;font-weight:700;color:#f88">${a}</div>`).join('');
+  } else alertEl.style.display='none';
+
+  const byM={};
+  rapports.forEach(r=>{const m=r.date?.slice(0,7);if(m){if(!byM[m])byM[m]=0;byM[m]+=(+r.qty||0);}});
+  const months=Object.keys(byM).sort().slice(-6);
+  const chartCard=document.getElementById('dashChartCard');
+  if(months.length>0){
+    chartCard.style.display='block';
+    const vals=months.map(m=>byM[m]||0);
+    const maxV=Math.max(...vals,1);
+    const W=300,H=100,pad=4,barW=Math.floor((W-pad*(months.length+1))/months.length);
+    const bars=months.map((m,i)=>{
+      const h=Math.round((vals[i]/maxV)*(H-20));
+      const x=pad+(barW+pad)*i, y=H-20-h;
+      const lbl=new Date(m+'-15').toLocaleDateString('fr-FR',{month:'short'});
+      const col=vals[i]>maxV*.7?'#7ee040':vals[i]>maxV*.3?'#f0c04a':'#5ab4e8';
+      return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${col}" opacity=".85"/>
+        <text x="${x+barW/2}" y="${H-2}" text-anchor="middle" fill="#4a7040" font-size="9">${lbl}</text>
+        <text x="${x+barW/2}" y="${y-3}" text-anchor="middle" fill="#9aba8a" font-size="9">${vals[i]}</text>`;
+    }).join('');
+    document.getElementById('dashChart').outerHTML=`<svg id="dashChart" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:4px">${bars}</svg>`;
+  } else chartCard.style.display='none';
+
+  const el=document.getElementById('dashList');
+  if(!rapports.length){
+    el.innerHTML='<div style="color:var(--tx2);text-align:center;padding:20px 0;font-size:13px;line-height:2">Aucun rapport.<br><span style="color:var(--g1);font-weight:700">✏️ Enregistrer</span> votre première livraison.</div>';
+  } else {
+    el.innerHTML=rapports.slice(0,6).map(r=>`
+      <div class="dash-item" onclick="openDetail(${r.id})">
+        <div style="min-width:0;flex:1">
+          <div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.village)}</div>
+          <div style="font-size:11px;color:var(--tx2);margin-top:1px">${fd(r.date)} · ${esc(r.type)}</div>
+          <div style="font-size:11.5px;color:#9aba8a;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">👤 ${(r.benefs||[]).map(b=>esc(b.nom+' '+b.prenom)).join(', ')}</div>
+        </div>
+        <span class="badge" style="background:rgba(126,224,64,.12);color:var(--g1)">${r.qty} sacs</span>
+      </div>`).join('');
+  }
+  if(profil.nom) document.getElementById('hdrSub').textContent=(profil.nom+(profil.prenom?' '+profil.prenom:'')).trim();
+ }catch(e){console.error('renderHome:',e);}
+}
+
+/* ══ FORMULAIRE RAPPORT ══════════════════════════ */
+function refreshDatalist(){
+  const dl=document.getElementById('villList');
+  if(dl) dl.innerHTML=villages.map(v=>`<option value="${esc(v.name)}"/>`).join('');
+  const dl2=document.getElementById('villListCal');
+  if(dl2) dl2.innerHTML=villages.map(v=>`<option value="${esc(v.name)}"/>`).join('');
+}
+
+function initForm(){
+  document.getElementById('villTxt').value='';
+  document.getElementById('fDate').value=today();
+  document.getElementById('fQty').value=''; document.getElementById('fNote').value='';
+  document.getElementById('fPhoto').value=''; document.getElementById('photoPreview').style.display='none';
+  const fEng=document.getElementById('fEngrais'); if(fEng) fEng.value='';
+  const gr=document.getElementById('gpsResult'); if(gr){gr.style.display='none';gr.innerHTML='';}
+  const latInp=document.getElementById('gpsLatManual'); if(latInp) latInp.value='';
+  const lngInp=document.getElementById('gpsLngManual'); if(lngInp) lngInp.value='';  photoB64=null; gpsCoords=null;
+  benefs=[{nom:'',prenom:'',cni:'',tel:'',ddn:'',photoRecto:null,photoVerso:null,sig:null}];
+  openBenef=0; refreshDatalist(); renderBenefs(); updateStockBadge();
+}
+
+/* ── Bénéficiaires ─────────────────────────── */
+function renderBenefs(){
+  const el=document.getElementById('benefList');
+  const b=benefs[openBenef]||benefs[0];
+  const i=openBenef;
+  el.innerHTML=`
+    <div class="card card2" style="margin-bottom:10px;position:relative;padding:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px">
+        <div style="font-size:10px;color:var(--tx2);font-weight:700;text-transform:uppercase;letter-spacing:.06em">👤 Bénéficiaire ${i+1} / ${benefs.length}</div>
+        ${benefs.length>1?`<button onclick="confirmRemoveBenef(${i})" style="background:none;border:none;color:var(--red);font-size:20px;cursor:pointer;padding:0 4px;line-height:1">×</button>`:''}
+      </div>
+      <div class="g2" style="margin-bottom:8px">
+        <div><label class="lbl">Nom *</label><input placeholder="Nom de famille" value="${esc(b.nom)}" oninput="setB(${i},'nom',this.value)"/></div>
+        <div><label class="lbl">Prénom *</label><input placeholder="Prénom" value="${esc(b.prenom)}" oninput="setB(${i},'prenom',this.value)"/></div>
+      </div>
+      <div class="g2" style="margin-bottom:8px">
+        <div><label class="lbl">N° CNI</label><input placeholder="CI0012345" value="${esc(b.cni)}" oninput="setB(${i},'cni',this.value)"/></div>
+        <div><label class="lbl">Téléphone</label><input type="tel" placeholder="+225 07…" value="${esc(b.tel)}" oninput="setB(${i},'tel',this.value)"/></div>
+      </div>
+      <div style="margin-bottom:8px"><label class="lbl">Date de naissance</label><input type="date" value="${b.ddn||''}" onchange="setB(${i},'ddn',this.value)"/></div>
+      <div style="margin-bottom:8px">
+        <label class="lbl">📷 Pièce d'identité — Recto</label>
+        <input type="file" accept="image/*" onchange="setBPhoto(${i},'photoRecto',this)"/>
+        ${b.photoRecto?`<img src="${b.photoRecto}" style="margin-top:8px;width:100%;max-height:120px;border-radius:9px;object-fit:cover;border:1px solid var(--border)"/>`:''}
+      </div>
+      <div style="margin-bottom:11px">
+        <label class="lbl">📷 Pièce d'identité — Verso</label>
+        <input type="file" accept="image/*" onchange="setBPhoto(${i},'photoVerso',this)"/>
+        ${b.photoVerso?`<img src="${b.photoVerso}" style="margin-top:8px;width:100%;max-height:120px;border-radius:9px;object-fit:cover;border:1px solid var(--border)"/>`:''}
+      </div>
+      <label class="lbl">✍️ Signature</label>
+      <div class="sig-wrap"><canvas class="sig-canvas" id="sc${i}" height="110"></canvas></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px">
+        <span style="font-size:11px;color:var(--tx2)">Dessinez dans le cadre</span>
+        <button onclick="clearSig(${i})" class="sm btn-d" style="padding:5px 12px;font-size:11px">Effacer</button>
+      </div>
+      <div id="sigOk${i}" style="color:var(--g1);font-size:11px;font-weight:700;margin-top:6px;display:${b.sig?'block':'none'}">✓ Signature enregistrée</div>
+      ${benefs.length>1?`<div style="display:flex;justify-content:space-between;margin-top:13px;gap:8px">
+        ${i>0?`<button class="sm btn-d" style="flex:1" onclick="switchBenef(${i-1})">← Précédent</button>`:'<div style="flex:1"></div>'}
+        ${i<benefs.length-1?`<button class="sm btn-b" style="flex:1" onclick="switchBenef(${i+1})">Suivant →</button>`:'<div style="flex:1"></div>'}
+      </div>`:''}
+    </div>`;
+  const collapsed=document.getElementById('benefCollapsed');
+  if(collapsed){
+    collapsed.innerHTML=benefs.length>1?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px">`+
+      benefs.map((bb,j)=>j===i?'':
+        `<button onclick="switchBenef(${j})" style="background:${bb.nom?'rgba(126,224,64,.12)':'rgba(30,48,25,.6)'};border:1px solid ${bb.nom?'rgba(126,224,64,.3)':'var(--border2)'};color:${bb.nom?'var(--g1)':'var(--tx2)'};border-radius:20px;padding:5px 13px;font-size:12px;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;font-weight:600;transition:all .15s">
+          👤 ${bb.nom?esc(bb.nom+' '+bb.prenom):'Bénéficiaire '+(j+1)} ${bb.sig?'✍️':''}
+        </button>`
+      ).join('')+`</div>`:'';}
+  benefs.forEach((_,idx)=>initCanvas(idx));
+}
+
+function switchBenef(idx){ openBenef=idx; renderBenefs(); window.scrollTo(0,document.getElementById('benefList').getBoundingClientRect().top+window.scrollY-80); }
+async function confirmRemoveBenef(i){
+  if(benefs.length<=1) return;
+  if(!await myConfirm('Envoyer ce bénéficiaire à la corbeille ?','Oui, envoyer','#f0c04a')) return;
+  const b=benefs.splice(i,1)[0];
+  corbeille.unshift({...b, deletedAt:new Date().toISOString(), rapportVillage: document.getElementById('villTxt')?.value||'', id:Date.now()});
+  save(); openBenef=Math.min(openBenef,benefs.length-1); renderBenefs(); toast('🗑️ Bénéficiaire mis en corbeille');
+}
+function setB(i,k,v){ if(benefs[i]) benefs[i][k]=v; }
+function setBPhoto(i,k,inp){
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=e=>{ benefs[i][k]=e.target.result; renderBenefs(); }; r.readAsDataURL(f);
+}
+function addBenef(){ benefs.push({nom:'',prenom:'',cni:'',tel:'',ddn:'',photoRecto:null,photoVerso:null,sig:null}); openBenef=benefs.length-1; renderBenefs(); }
+async function removeBenef(i){ if(benefs.length<=1) return; if(!await myConfirm('Supprimer ce bénéficiaire ?','Supprimer')) return; benefs.splice(i,1); openBenef=Math.min(openBenef,benefs.length-1); renderBenefs(); }
+function clearSig(i){
+  const c=document.getElementById('sc'+i); if(c) c.getContext('2d').clearRect(0,0,c.width,c.height);
+  benefs[i].sig=null; const ok=document.getElementById('sigOk'+i); if(ok) ok.style.display='none';
+}
+
+/* ── Canvas signature ─────────────────────── */
+function initCanvas(i){
+  const canvas=document.getElementById('sc'+i); if(!canvas) return;
+  const resize=()=>{
+    const r=canvas.getBoundingClientRect(); if(r.width<10) return;
+    const ctx=canvas.getContext('2d');
+    canvas.width=Math.round(r.width*devicePixelRatio);
+    canvas.height=Math.round(r.height*devicePixelRatio);
+    ctx.scale(devicePixelRatio,devicePixelRatio);
+    if(benefs[i]?.sig){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,r.width,r.height);img.src=benefs[i].sig;}
+  };
+  setTimeout(resize,0);
+  let draw=false,last=null;
+  const pos=e=>{const r=canvas.getBoundingClientRect(),t=e.touches?.[0]??e;return [t.clientX-r.left,t.clientY-r.top];};
+  const start=e=>{e.preventDefault();draw=true;last=pos(e);};
+  const move=e=>{
+    e.preventDefault(); if(!draw) return;
+    const ctx=canvas.getContext('2d'),p=pos(e);
+    ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);
+    ctx.strokeStyle='#7ee040';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();last=p;
+  };
+  const end=e=>{
+    if(!draw) return; e.preventDefault(); draw=false;
+    benefs[i].sig=canvas.toDataURL();
+    const ok=document.getElementById('sigOk'+i); if(ok) ok.style.display='block';
+  };
+  canvas.addEventListener('mousedown',start); canvas.addEventListener('mousemove',move);
+  canvas.addEventListener('mouseup',end);     canvas.addEventListener('mouseleave',end);
+  canvas.addEventListener('touchstart',start,{passive:false});
+  canvas.addEventListener('touchmove',move,  {passive:false});
+  canvas.addEventListener('touchend',end,    {passive:false});
+}
+
+function updateStockBadge(){
+  const t=document.getElementById('fType')?.value, s=stock[t], el=document.getElementById('stockBadge');
+  if(!el) return;
+  if(s&&s.initial>0){
+    el.style.display='flex';
+    el.innerHTML=`<span style="color:var(--tx2)">Stock disponible :</span>
+      <span style="color:${s.dispo<10?'var(--red)':s.dispo<s.initial*.25?'var(--gold)':'var(--g1)'};font-weight:700">${s.dispo} / ${s.initial} sacs</span>`;
+  } else el.style.display='none';
+  const nbEng=stockCfg.nbEngrais||0;
+  const engCard=document.getElementById('fEngraisCard');
+  const engBadge=document.getElementById('engBadge');
+  if(engCard){engCard.style.display=nbEng>0?'block':'none';}
+  if(engBadge&&nbEng>0){
+    const engDist=rapports.reduce((a,r)=>a+(r.engrais||0),0);
+    const engDispo=Math.max(0,nbEng-engDist);
+    engBadge.style.display='flex'; engBadge.style.justifyContent='space-between';
+    engBadge.innerHTML=`<span style="color:var(--tx2)">Engrais disponible :</span><span style="color:${engDispo<nbEng*.1?'var(--red)':engDispo<nbEng*.25?'var(--gold)':'var(--teal)'};font-weight:700">${engDispo} / ${nbEng} kg</span>`;
+  }
+}
+
+/* ── GPS ──────────────────────────────────── */
+function showGpsResult(html, isSuccess=true){
+  const el=document.getElementById('gpsResult');
+  el.style.display='block';
+  el.innerHTML=html;
+  el.style.borderColor=isSuccess?'rgba(126,224,64,.3)':'rgba(240,104,88,.3)';
+  el.style.background=isSuccess?'rgba(20,38,18,.6)':'rgba(40,10,10,.6)';
+}
+
+function applyGpsCoords(lat, lng, acc, source){
+  const latStr=parseFloat(lat).toFixed(6);
+  const lngStr=parseFloat(lng).toFixed(6);
+  gpsCoords={lat:latStr, lng:lngStr, acc:acc||null};
+  document.getElementById('gpsLatManual').value=latStr;
+  document.getElementById('gpsLngManual').value=lngStr;
+  showGpsResult(
+    `<div style="color:var(--g1);font-weight:700;margin-bottom:5px">✅ Coordonnées enregistrées ${source} !</div>
+     <div>📍 Lat : <b style="color:var(--tx)">${latStr}</b> &nbsp;·&nbsp; Lng : <b style="color:var(--tx)">${lngStr}</b></div>
+     ${acc?`<div style="color:var(--tx2);font-size:11px;margin-top:3px">Précision : ±${acc} m</div>`:''}
+     <div style="margin-top:5px">
+       <a href="https://maps.google.com/?q=${latStr},${lngStr}" target="_blank" style="color:var(--blue);font-size:11px;font-weight:600">🗺️ Vérifier sur Google Maps ↗</a>
+     </div>`, true
+  );
+  toast('✅ Coordonnées GPS enregistrées !');
+}
+
+async function captureGPS(){
+  showGpsResult('<span style="color:var(--tx2)">⏳ Localisation en cours…</span>', true);
+
+  // 1. Essayer le GPS natif du navigateur
+  if(navigator.geolocation){
+    try{
+      const pos = await new Promise((resolve, reject)=>{
+        navigator.geolocation.getCurrentPosition(resolve, reject,
+          {enableHighAccuracy:true, timeout:8000, maximumAge:0});
+      });
+      applyGpsCoords(pos.coords.latitude, pos.coords.longitude,
+                     Math.round(pos.coords.accuracy), '(GPS précis)');
+      return;
+    }catch(e){
+      // GPS bloqué → passer au fallback IP
+    }
+  }
+
+  // 2. Fallback : géolocalisation par adresse IP (fonctionne partout, même en iframe)
+  try{
+    const r = await fetch('https://ipapi.co/json/', {signal: AbortSignal.timeout(6000)});
+    const d = await r.json();
+    if(d && d.latitude && d.longitude){
+      applyGpsCoords(d.latitude, d.longitude, null,
+        `(par IP · ville : ${d.city||'?'}, ${d.country_name||'?'})`);
+      showGpsResult(document.getElementById('gpsResult').innerHTML +
+        '<div style="color:var(--gold);font-size:11px;margin-top:4px">⚠️ Position approximative (rayon ~5 km). Ajustez si nécessaire.</div>',
+        true);
+      return;
+    }
+  }catch(e){}
+
+  // 3. Rien n'a marché
+  showGpsResult(
+    `<span style="color:var(--red)">⚠️ Localisation automatique impossible.</span><br/>
+     <span style="color:var(--tx2);font-size:11px">Entrez manuellement la Latitude et Longitude ci-dessus puis cliquez <b>✅ Valider</b>.</span>`,
+    false
+  );
+  toast('Saisissez les coordonnées manuellement', true);
+}
+
+function saveManualGPS(){
+  const latVal=(document.getElementById('gpsLatManual')?.value||'').trim().replace(',','.');
+  const lngVal=(document.getElementById('gpsLngManual')?.value||'').trim().replace(',','.');
+  if(!latVal || !lngVal){
+    showGpsResult('<span style="color:var(--red)">⚠️ Remplissez les deux champs Latitude et Longitude.</span>', false);
+    return;
+  }
+  const lat=parseFloat(latVal), lng=parseFloat(lngVal);
+  if(isNaN(lat)||lat<-90||lat>90){
+    showGpsResult('<span style="color:var(--red)">⚠️ Latitude invalide. Exemple pour la Côte d\'Ivoire : 5.3540</span>', false);
+    return;
+  }
+  if(isNaN(lng)||lng<-180||lng>180){
+    showGpsResult('<span style="color:var(--red)">⚠️ Longitude invalide. Exemple pour la Côte d\'Ivoire : -4.0025</span>', false);
+    return;
+  }
+  applyGpsCoords(lat, lng, null, '(saisie manuelle)');
+}
+function previewPhoto(inp){
+  const f=inp.files[0]; if(!f) return;
+  if(f.size>15*1024*1024){toast('Photo trop grande (max 15 Mo)',true);return;}
+  const r=new FileReader(); r.onload=e=>{photoB64=e.target.result;const img=document.getElementById('photoPreview');img.src=photoB64;img.style.display='block';};
+  r.readAsDataURL(f);
+}
+function markErr(id){
+  const el=document.getElementById(id); if(!el) return;
+  el.classList.add('err');
+  el.addEventListener('input',()=>el.classList.remove('err'),{once:true});
+  el.addEventListener('change',()=>el.classList.remove('err'),{once:true});
+}
+function clearErrs(){ document.querySelectorAll('.err').forEach(e=>e.classList.remove('err')); }
+
+async function submitRapport(){
+  clearErrs();
+  const vname=document.getElementById('villTxt').value.trim();
+  const qty=parseInt(document.getElementById('fQty').value,10);
+  const date=document.getElementById('fDate').value;
+  const type=document.getElementById('fType').value;
+  let hasErr=false;
+  if(!vname){ markErr('villTxt'); hasErr=true; }
+  if(!qty||qty<=0){ markErr('fQty'); hasErr=true; }
+  const nomEl=document.querySelector('#benefList input[placeholder="Nom de famille"]');
+  if(benefs.some(b=>!b.nom.trim())){
+    if(nomEl) { nomEl.classList.add('err'); nomEl.addEventListener('input',()=>nomEl.classList.remove('err'),{once:true}); }
+    hasErr=true;
+  }
+  if(hasErr){ toast('⚠️ Remplissez les champs obligatoires en rouge',true); return; }
+  const st=stock[type];
+  if(st&&st.dispo<qty&&!await myConfirm(`⚠️ Stock insuffisant !\nDisponible : ${st.dispo} · Demandé : ${qty}\nContinuer quand même ?`,'Continuer','#f0c04a')) return;
+  const engraisQty=parseInt(document.getElementById('fEngrais')?.value,10)||0;
+  const nbEng=stockCfg.nbEngrais||0;
+  const engDist=rapports.reduce((a,r)=>a+(r.engrais||0),0);
+  const engDispo=Math.max(0,nbEng-engDist);
+  if(nbEng>0&&engraisQty>engDispo&&!await myConfirm(`⚠️ Stock engrais insuffisant !\nDisponible : ${engDispo} kg · Demandé : ${engraisQty} kg\nContinuer quand même ?`,'Continuer','#f0c04a')) return;
+  const r={id:Date.now(),village:vname,date,type,qty,engrais:engraisQty,note:document.getElementById('fNote').value.trim(),benefs:benefs.map(b=>({...b})),photo:photoB64,gps:gpsCoords,createdAt:new Date().toISOString()};
+  rapports.unshift(r);
+  if(st) stock[type]={...st,dispo:Math.max(0,st.dispo-qty)};
+  if(!villages.find(v=>v.name===vname)){villages.push({name:vname,farmers:[]});villages.sort((a,b)=>a.name.localeCompare(b.name,'fr'));}
+  save(); toast('✅ Rapport enregistré !'); nav('historique');
+}
+
+/* ══ HISTORIQUE ══════════════════════════════════ */
+function cycleVillFilter(){
+  const vills=[...new Set(rapports.map(r=>r.village))].sort();
+  if(!vills.length){filtVillIndex=-1;return;}
+  filtVillIndex=(filtVillIndex+1)%(vills.length+1);
+  const btn=document.getElementById('btnFiltVill');
+  const lbl=document.getElementById('filtVillName');
+  if(filtVillIndex>=vills.length){ filtVillIndex=-1; btn.textContent='🏘️ Tous les villages'; lbl.style.display='none'; }
+  else{ btn.textContent='🏘️ '+vills[filtVillIndex]; lbl.textContent='Filtre : '+vills[filtVillIndex]; lbl.style.display='block'; }
+  renderHisto();
+}
+function renderHisto(){
+  const srch=(document.getElementById('srch')?.value||'').toLowerCase().trim();
+  const fm=document.getElementById('fMois')?.value||'';
+  const ft=document.getElementById('fTypeFilt')?.value||'';
+  const vills=[...new Set(rapports.map(r=>r.village))].sort();
+  const filtVill=filtVillIndex>=0&&filtVillIndex<vills.length?vills[filtVillIndex]:'';
+  const msel=document.getElementById('fMois');
+  if(msel){
+    const cur=msel.value;
+    const months=[...new Set(rapports.map(r=>r.date?.slice(0,7)).filter(Boolean))].sort().reverse();
+    msel.innerHTML='<option value="">Tous les mois</option>'+months.map(m=>`<option value="${m}"${m===cur?' selected':''}>${new Date(m+'-15').toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</option>`).join('');
+  }
+  const filtered=rapports.filter(r=>{
+    if(filtVill&&r.village!==filtVill) return false;
+    if(fm&&!r.date?.startsWith(fm)) return false;
+    if(ft&&r.type!==ft) return false;
+    if(srch){
+      const bns=(r.benefs||[]).map(b=>`${b.nom} ${b.prenom} ${b.cni||''} ${b.tel||''}`).join(' ');
+      if(![r.village,bns,r.type,r.note].some(s=>(s||'').toLowerCase().includes(srch))) return false;
+    }
+    return true;
+  });
+  document.getElementById('hCount').textContent=filtered.length+' rapport(s)';
+  document.getElementById('hSacs').textContent=filtered.reduce((a,r)=>a+(+r.qty||0),0)+' sacs';
+  const el=document.getElementById('histList');
+  if(!filtered.length){el.innerHTML='<div class="card" style="text-align:center;color:var(--tx2);padding:30px;font-size:13px">Aucun rapport trouvé</div>';return;}
+  el.innerHTML=filtered.map(r=>{
+    const bns=(r.benefs||[]).map(b=>esc(b.nom+' '+b.prenom)).join(', ');
+    const signed=(r.benefs||[]).some(b=>b.sig);
+    return `<div class="card" onclick="openDetail(${r.id})" style="cursor:pointer">
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div style="min-width:0;flex:1">
+          <div style="font-weight:700;font-size:13px">${esc(r.village)}</div>
+          <div style="font-size:11px;color:var(--tx2);margin-top:2px">${esc(r.type)} · ${fd(r.date)}</div>
+          <div style="font-size:12px;color:#9aba8a;margin-top:3px">👤 ${bns||'—'}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:7px">
+            ${signed?'<span class="tag" style="background:rgba(90,180,232,.1);border-color:rgba(90,180,232,.25);color:var(--blue)">✍️ signé</span>':''}
+            ${r.photo?'<span class="tag" style="background:rgba(240,192,74,.1);border-color:rgba(240,192,74,.25);color:var(--gold)">📷 photo</span>':''}
+            ${(r.benefs?.length||0)>1?`<span class="tag" style="background:rgba(126,224,64,.1);border-color:rgba(126,224,64,.25);color:var(--g1)">${r.benefs.length} bénéf.</span>`:''}
+          </div>
+        </div>
+        <span class="badge" style="background:rgba(126,224,64,.12);color:var(--g1)">${r.qty} sacs</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openDetail(id){
+  curRap=rapports.find(r=>r.id===id); if(!curRap) return;
+  const r=curRap, bns=(r.benefs||[]);
+  let html=[['🏘️ Village',r.village],['📅 Date',fd(r.date)],['🏷️ Qualité',r.type],['📦 Quantité',r.qty],r.note?['📝 Observations',r.note]:null]
+    .filter(Boolean).map(([l,v])=>`
+    <div class="card" style="padding:11px 14px">
+      <div style="font-size:10px;color:var(--tx2);font-weight:700;text-transform:uppercase;letter-spacing:.06em">${l}</div>
+      <div style="font-size:14px;font-weight:600;margin-top:4px">${esc(v)}</div>
+    </div>`).join('');
+  html+=`<div class="card"><div class="sec-hdr">Bénéficiaires (${bns.length})</div>`;
+  bns.forEach(b=>{
+    html+=`<div class="card card2" style="margin-bottom:9px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:8px">👤 ${esc(b.nom)} ${esc(b.prenom)}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;margin-bottom:8px">
+        ${b.cni?`<div><span style="color:var(--tx2)">CNI :</span> ${esc(b.cni)}</div>`:''}
+        ${b.tel?`<div><span style="color:var(--tx2)">Tél :</span> ${esc(b.tel)}</div>`:''}
+        ${b.ddn?`<div><span style="color:var(--tx2)">Naissance :</span> ${fd(b.ddn)}</div>`:''}
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+        ${b.photoRecto||b.photoId?`<div style="flex:1"><div style="font-size:10px;color:var(--tx2);margin-bottom:4px">📷 RECTO</div><img src="${b.photoRecto||b.photoId}" style="width:100%;max-height:100px;border-radius:9px;object-fit:cover;border:1px solid var(--border)"/></div>`:''}
+        ${b.photoVerso||b.piece?`<div style="flex:1"><div style="font-size:10px;color:var(--tx2);margin-bottom:4px">📷 VERSO</div><img src="${b.photoVerso||b.piece}" style="width:100%;max-height:100px;border-radius:9px;object-fit:cover;border:1px solid var(--border)"/></div>`:''}
+      </div>
+      ${b.sig?`<div style="font-size:10px;color:var(--tx2);margin-bottom:4px">✍️ SIGNATURE</div><img src="${b.sig}" style="max-width:100%;max-height:80px;object-fit:contain;border-radius:9px;border:1px solid var(--border);background:rgba(3,8,3,.8);display:block"/>`:'<div style="color:var(--tx2);font-size:12px;font-style:italic">Pas de signature</div>'}
+    </div>`;
+  });
+  html+='</div>';
+  if(r.photo) html+=`<div class="card"><div style="font-size:11px;color:var(--tx2);font-weight:700;text-transform:uppercase;margin-bottom:8px">📷 Photo de la livraison</div><img src="${r.photo}" style="width:100%;border-radius:11px;max-height:260px;object-fit:cover;display:block"/></div>`;
+  if(r.gps) html+=`<div class="card"><div style="font-size:11px;color:var(--tx2);font-weight:700;text-transform:uppercase;margin-bottom:8px">📍 Coordonnées GPS</div><div style="font-size:13px;font-weight:700;color:var(--g1)">Lat : ${r.gps.lat} · Lng : ${r.gps.lng}</div>${r.gps.acc?`<div style="font-size:11px;color:var(--tx2);margin-top:4px">Précision : ±${r.gps.acc} m</div>`:''}<a href="https://maps.google.com/?q=${r.gps.lat},${r.gps.lng}" target="_blank" style="display:inline-block;margin-top:8px;color:var(--blue);font-size:12px;font-weight:600">🗺️ Voir sur Google Maps</a></div>`;
+  html+=`<div class="g2" style="gap:8px;margin-bottom:8px">
+    <button class="btn btn-b" style="margin:0;padding:11px" onclick="genPDF()">📄 PDF</button>
+    <button class="btn btn-g" style="margin:0;padding:11px" onclick="shareWA()">💬 WhatsApp</button>
+    <button class="btn btn-d" style="margin:0;padding:11px" onclick="shareEmail()">✉️ Email</button>
+    <button class="btn btn-d" style="margin:0;padding:11px" onclick="printRap()">🖨️ Imprimer</button>
+    <button class="btn btn-r" style="margin:0;padding:11px;grid-column:1/-1" onclick="delRap()">🗑️ Supprimer ce rapport</button>
+  </div>`;
+  document.getElementById('detailContent').innerHTML=html;
+  nav('detail');
+}
+async function delRap(){
+  if(!curRap||!await myConfirm('Supprimer définitivement ce rapport ?\nCette action est irréversible.','Supprimer')) return;
+  rapports=rapports.filter(r=>r.id!==curRap.id); save(); nav('historique'); toast('Rapport supprimé');
+}
+function shareWA(){
+  if(!curRap) return; const r=curRap;
+  const bns=(r.benefs||[]).map(b=>`${b.nom} ${b.prenom}`).join(', ');
+  const txt=`📋 *RAPPORT DE LIVRAISON*\n${profil.org?'🏢 '+profil.org+'\n':''}${profil.nom?'👤 '+profil.nom+'\n':''}\n🏘️ Village : *${r.village}*\n📅 Date : ${fd(r.date)}\n🛍️ Type : ${r.type}\n📦 Quantité : *${r.qty} sacs*\n👤 Bénéficiaire(s) : ${bns}${r.note?'\n📝 Note : '+r.note:''}\n\n✅ Via AgroLivraison`;
+  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+}
+function shareEmail(){
+  if(!curRap) return; const r=curRap;
+  const bns=(r.benefs||[]).map(b=>`${b.nom} ${b.prenom}${b.cni?' (CNI: '+b.cni+')':''}`).join(', ');
+  const body=`RAPPORT DE LIVRAISON\n${'─'.repeat(32)}\n${profil.nom?'Agronome : '+profil.nom+'\n':''}Village : ${r.village}\nDate : ${fd(r.date)}\nType : ${r.type} · ${r.qty} sacs\nBénéficiaires : ${bns}${r.note?'\nNote : '+r.note:''}\n\n— AgroLivraison`;
+  window.open(`mailto:?subject=Rapport ${r.village}&body=`+encodeURIComponent(body),'_blank');
+}
+function printRap(){
+  if(!curRap) return; const r=curRap;
+  const bns=(r.benefs||[]).map(b=>`<tr><td>${b.nom} ${b.prenom}</td><td>${b.cni||'—'}</td><td>${b.tel||'—'}</td><td>${b.ddn?fd(b.ddn):'—'}</td><td>${b.sig?'<img src="'+b.sig+'" style="height:40px"/>':'—'}</td></tr>`).join('');
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>Rapport ${r.village}</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#111}h1{color:#3d8520;border-bottom:2px solid #3d8520;padding-bottom:8px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #ccc;padding:7px 10px;font-size:12px;text-align:left}th{background:#f0f5ee;font-weight:700}.info{margin-bottom:6px;font-size:14px}.label{font-weight:700;color:#555}.footer{margin-top:30px;font-size:11px;color:#999;border-top:1px solid #eee;padding-top:8px}</style></head><body>
+  <h1>📋 Rapport de livraison — ${r.village}</h1>
+  <div class="info"><span class="label">Village :</span> ${r.village}</div>
+  <div class="info"><span class="label">Date :</span> ${fd(r.date)}</div>
+  <div class="info"><span class="label">Type :</span> ${r.type}</div>
+  <div class="info"><span class="label">Quantité :</span> ${r.qty} sacs</div>
+  ${profil.nom?`<div class="info"><span class="label">Agronome :</span> ${profil.nom}</div>`:''}
+  ${profil.org?`<div class="info"><span class="label">Organisme :</span> ${profil.org}</div>`:''}
+  ${r.note?`<div class="info"><span class="label">Observations :</span> ${r.note}</div>`:''}
+  <h2 style="margin-top:20px;font-size:15px">👥 Bénéficiaires (${(r.benefs||[]).length})</h2>
+  <table><thead><tr><th>Nom complet</th><th>CNI</th><th>Téléphone</th><th>Naissance</th><th>Signature</th></tr></thead><tbody>${bns}</tbody></table>
+  ${r.photo?`<div style="margin-top:16px"><b>📷 Photo :</b><br/><img src="${r.photo}" style="max-width:100%;max-height:280px;margin-top:6px;border-radius:8px"/></div>`:''}
+  <div class="footer">AgroLivraison — Généré le ${fd(today())}</div></body></html>`);
+  w.document.close(); w.print();
+}
+async function genPDF(){
+  if(!curRap) return; const r=curRap;
+  const bns=(r.benefs||[]).map(b=>`<tr><td><b>${r.village||''}</b></td><td>${fd(r.date)}</td><td>${r.type||''}</td><td>${r.qty||''}</td><td>${b.nom||''} ${b.prenom||''}</td><td>${b.cni||'-'}</td><td>${b.tel||'-'}</td><td>${b.sig?`<img src="${b.sig}" style="height:40px"/>`:'-'}</td></tr>`).join('')||`<tr><td colspan="8" style="color:#888">Aucun bénéficiaire</td></tr>`;
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>Rapport ${r.village} — ${r.date}</title><style>body{font-family:Arial,sans-serif;font-size:12px;color:#111;margin:0;padding:20px}h1{color:#2a6e1a;font-size:18px;margin-bottom:4px}.sub{color:#555;font-size:11px;margin-bottom:16px}table{width:100%;border-collapse:collapse;margin-top:12px}th{background:#2a6e1a;color:#fff;padding:8px 6px;text-align:left;font-size:11px}td{padding:7px 6px;border-bottom:1px solid #ddd;vertical-align:middle}tr:nth-child(even){background:#f5f9f4}.info{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px}.info-item{background:#f0f7ee;border-left:3px solid #2a6e1a;padding:8px 12px;border-radius:4px;min-width:120px}.info-item label{display:block;font-size:10px;color:#555;text-transform:uppercase;font-weight:bold}.info-item span{font-size:14px;font-weight:bold;color:#2a6e1a}.footer{margin-top:24px;text-align:center;color:#aaa;font-size:10px;border-top:1px solid #eee;padding-top:8px}@media print{body{padding:10px}}</style></head><body>
+  <h1>🌾 Rapport de Livraison — ${r.village}</h1>
+  <div class="sub">Généré le ${fd(today())}${profil.nom?' · Agronome : '+profil.nom:''}${profil.org?' · '+profil.org:''}</div>
+  <div class="info"><div class="info-item"><label>Village</label><span>${r.village}</span></div><div class="info-item"><label>Date</label><span>${fd(r.date)}</span></div><div class="info-item"><label>Qualité</label><span>${r.type}</span></div><div class="info-item"><label>Quantité</label><span>${r.qty}</span></div>${r.note?`<div class="info-item" style="flex:1"><label>Observations</label><span style="font-size:12px">${r.note}</span></div>`:''}</div>
+  <table><thead><tr><th>Village</th><th>Date</th><th>Type</th><th>Qté</th><th>Bénéficiaire</th><th>CNI</th><th>Tél</th><th>Signature</th></tr></thead><tbody>${bns}</tbody></table>
+  ${r.photo?`<div style="margin-top:16px"><b>📷 Photo de livraison :</b><br/><img src="${r.photo}" style="max-width:340px;max-height:200px;margin-top:6px;border-radius:6px;border:1px solid #ddd"/></div>`:''}
+  <div class="footer">AgroLivraison — Gestion des livraisons agricoles</div>
+  <script>window.onload=()=>{window.print();}<\/script></body></html>`;
+  const w=window.open('','_blank','width=800,height=600');
+  if(!w){toast('Popup bloqué — autorisez les popups pour ce site',true);return;}
+  w.document.write(html); w.document.close();
+  toast('✅ Fenêtre PDF ouverte — utilisez Imprimer pour sauvegarder en PDF');
+}
+
+/* ══ STATS ════════════════════════════════════════ */
+let _chart=null;
+async function renderStats(){
+  const tot=rapports.reduce((a,r)=>a+(+r.qty||0),0);
+  const totB=rapports.reduce((a,r)=>a+(r.benefs?.length||0),0);
+  animateCount(document.getElementById('st1'),rapports.length);
+  animateCount(document.getElementById('st2'),tot);
+  animateCount(document.getElementById('st3'),villages.length);
+  animateCount(document.getElementById('st4'),totB);
+  const byM={};
+  rapports.forEach(r=>{const m=r.date?.slice(0,7);if(m){if(!byM[m])byM[m]=0;byM[m]+=(+r.qty||0);}});
+  const months=Object.keys(byM).sort();
+  const chartCard=document.getElementById('chartCard');
+  if(months.length>1){
+    chartCard.style.display='block';
+    try{
+      const vals2=months.map(m=>byM[m]||0);
+      const maxV2=Math.max(...vals2,1);
+      const W=320,H=120,pad=4,barW2=Math.floor((W-pad*(months.length+1))/months.length);
+      const bars2=months.map((m,i)=>{
+        const h=Math.round((vals2[i]/maxV2)*(H-24));
+        const x=pad+(barW2+pad)*i, y=H-24-h;
+        const lbl=new Date(m+'-15').toLocaleDateString('fr-FR',{month:'short',year:'2-digit'});
+        const col=CLR[i%CLR.length];
+        return `<rect x="${x}" y="${y}" width="${barW2}" height="${h}" rx="4" fill="${col}" opacity=".85"/>
+          <text x="${x+barW2/2}" y="${H-4}" text-anchor="middle" fill="#4a7040" font-size="9">${lbl}</text>
+          <text x="${x+barW2/2}" y="${y-3}" text-anchor="middle" fill="#9aba8a" font-size="9">${vals2[i]}</text>`;
+      }).join('');
+      document.getElementById('chartMois').outerHTML=`<svg id="chartMois" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:4px">${bars2}</svg>`;
+    }catch(e){chartCard.style.display='none';}
+  } else chartCard.style.display='none';
+  const byV={};
+  rapports.forEach(r=>{if(!byV[r.village])byV[r.village]={s:0,n:0};byV[r.village].s+=(+r.qty||0);byV[r.village].n++;});
+  const sorted=Object.entries(byV).sort(([,a],[,b])=>b.s-a.s);
+  if(!sorted.length){document.getElementById('statsContent').innerHTML='<div class="card" style="text-align:center;color:var(--tx2);padding:44px 0"><div style="font-size:44px;margin-bottom:10px">📊</div>Enregistrez des livraisons.</div>';return;}
+  const max=sorted[0][1].s;
+  let html=`<div class="card"><div class="sec-hdr">Répartition par village</div>`;
+  sorted.slice(0,10).forEach(([v,d],i)=>{
+    const pct=max>0?Math.round(d.s/max*100):0,c=CLR[i%CLR.length];
+    html+=`<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:5px">
+        <span style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v)}</span>
+        <span style="font-size:12px;color:${c};font-weight:700;flex-shrink:0">${d.s} sacs</span>
+      </div>
+      <div class="gauge-track" style="height:9px">
+        <div style="width:${pct}%;background:${c};height:100%;border-radius:99px;transition:width .8s ease"></div>
+      </div>
+    </div>`;
+  });
+  html+='</div>';
+  html+=`<div class="card"><div class="sec-hdr">Classement</div>`;
+  sorted.forEach(([v,d],i)=>{
+    const c=CLR[i%CLR.length],m=i===0?'🥇':i===1?'🥈':i===2?'🥉':null;
+    html+=`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:15px;width:24px;flex-shrink:0;text-align:center">${m||('#'+(i+1))}</span>
+      <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v)}</div><div style="font-size:11px;color:var(--tx2)">${d.n} livraison(s)</div></div>
+      <span class="badge" style="background:${c}22;color:${c}">${d.s} sacs</span>
+    </div>`;
+  });
+  html+='</div>';
+  document.getElementById('statsContent').innerHTML=html;
+}
+
+/* ══ VILLAGES ════════════════════════════════════ */
+function renderVillages(){
+  document.getElementById('villCount').textContent=villages.length+' village(s) enregistré(s)';
+  const el=document.getElementById('villageList');
+  if(!villages.length){el.innerHTML='<div class="card" style="text-align:center;color:var(--tx2);padding:26px">Aucun village.<br>Ajoutez-en un ci-dessus.</div>';return;}
+  el.innerHTML=villages.map((v,vi)=>{
+    const exp=openVill===v.name, nLiv=rapports.filter(r=>r.village===v.name).length;
+    const vk=v.name.replace(/[^a-zA-Z0-9]/g,'_');
+    let h=`<div class="card">
+      <div style="display:flex;align-items:center;gap:8px;cursor:pointer" onclick="toggleVillIdx(${vi})">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.name)}</div>
+          <div style="font-size:11px;color:var(--tx2);margin-top:3px">👥 ${v.farmers?.length||0} agriculteur(s) · 📦 ${nLiv} livraison(s)</div>
+        </div>
+        <span style="color:var(--tx2);font-size:12px;flex-shrink:0">${exp?'▲':'▼'}</span>
+        ${nLiv>0?`<button onclick="event.stopPropagation();delVillRapportsIdx(${vi})" style="background:rgba(240,104,88,.1);border:1px solid rgba(240,104,88,.3);color:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:700;border-radius:12px;padding:4px 9px;cursor:pointer;flex-shrink:0;white-space:nowrap">🗑️ Rapports</button>`:''}
+        <button onclick="event.stopPropagation();delVillIdx(${vi})" style="background:none;border:none;color:var(--red);font-size:22px;cursor:pointer;padding:0 4px;line-height:1;flex-shrink:0">×</button>
+      </div>`;
+    if(exp){
+      h+=`<div style="margin-top:13px;padding-top:13px;border-top:1px solid var(--border)">
+        <div class="sec-hdr">Agriculteurs</div>`;
+      if(!v.farmers?.length) h+='<p style="font-size:12px;color:var(--tx2);font-style:italic;margin-bottom:9px">Aucun agriculteur.</p>';
+      (v.farmers||[]).forEach((f,fi)=>{
+        h+=`<div class="card card2" style="margin-bottom:8px;padding:10px 13px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:700;font-size:13px">👤 ${esc(f.name)}</div>
+              ${f.tel?`<div style="font-size:11px;color:var(--tx2);margin-top:2px">📞 ${esc(f.tel)}</div>`:''}
+            </div>
+            <button onclick="delFarmerIdx(${vi},${fi})" style="background:none;border:none;color:var(--red);font-size:20px;cursor:pointer;padding:0 4px;flex-shrink:0">×</button>
+          </div>
+        </div>`;
+      });
+      h+=`<div class="card card2" style="margin-top:5px;margin-bottom:0">
+        <div class="sec-hdr" style="margin-bottom:9px">Ajouter un agriculteur</div>
+        <input id="nfN_${vk}" placeholder="Nom complet *" style="margin-bottom:8px"/>
+        <input id="nfT_${vk}" placeholder="Téléphone" style="margin-bottom:10px"/>
+        <button class="btn btn-g" style="margin:0" onclick="addFarmerIdx(${vi})">✅ Ajouter</button>
+      </div></div>`;
+    }
+    h+='</div>'; return h;
+  }).join('');
+}
+function toggleVillIdx(vi){ const n=villages[vi]?.name; if(!n) return; openVill=openVill===n?null:n; renderVillages(); }
+function toggleVill(n){ openVill=openVill===n?null:n; renderVillages(); }
+function addVillage(){
+  const n=document.getElementById('nvName').value.trim();
+  if(!n){toast('Entrez un nom',true);return;}
+  if(villages.find(v=>v.name===n)){toast('Déjà existant',true);return;}
+  villages.push({name:n,farmers:[]}); villages.sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  document.getElementById('nvName').value='';
+  save(); renderVillages(); refreshDatalist(); toast('✅ Village ajouté : '+n);
+}
+async function delVillIdx(vi){
+  const v=villages[vi]; if(!v) return;
+  if(!await myConfirm(`Supprimer le village "${v.name}" ?`,"Supprimer")) return;
+  if(openVill===v.name) openVill=null; villages.splice(vi,1);
+  save(); renderVillages(); refreshDatalist(); toast('Village supprimé');
+}
+function delVill(name){ const vi=villages.findIndex(v=>v.name===name); if(vi<0) return; delVillIdx(vi); }
+async function delVillRapportsIdx(vi){
+  const v=villages[vi]; if(!v) return;
+  const nb=rapports.filter(r=>r.village===v.name).length;
+  if(!nb){toast('Aucun rapport pour ce village',true);return;}
+  if(!await myConfirm(`Supprimer les ${nb} rapport(s) du village "${v.name}" ?\nCette action est irréversible.`,"Supprimer")) return;
+  rapports.filter(r=>r.village===v.name).forEach(r=>{
+    if(stock[r.type]) stock[r.type].dispo=Math.min(stock[r.type].initial||0,(stock[r.type].dispo||0)+(+r.qty||0));
+  });
+  rapports=rapports.filter(r=>r.village!==v.name);
+  save(); renderVillages(); renderHome(); toast('✅ Rapports supprimés');
+}
+function addFarmerIdx(vi){
+  const vk=villages[vi]?.name.replace(/[^a-zA-Z0-9]/g,'_'); if(!vk) return;
+  const n=document.getElementById('nfN_'+vk)?.value.trim();
+  const t=document.getElementById('nfT_'+vk)?.value.trim();
+  if(!n){toast('Entrez le nom',true);return;}
+  if(!villages[vi].farmers) villages[vi].farmers=[];
+  villages[vi].farmers.push({name:n,tel:t||''});
+  save(); renderVillages(); toast('✅ Agriculteur ajouté');
+}
+function delFarmerIdx(vi,fi){
+  if(!villages[vi]?.farmers) return; villages[vi].farmers.splice(fi,1);
+  save(); renderVillages(); toast('Agriculteur supprimé');
+}
+
+/* ══ STOCK ════════════════════════════════════════ */
+function initStock(){
+  const sacs=parseInt(document.getElementById('cfgSacs').value,10)||0;
+  const vill=parseInt(document.getElementById('cfgVill').value,10)||0;
+  const engrais=parseInt(document.getElementById('cfgEngrais').value,10)||0;
+  if(sacs<0||engrais<0){toast('Valeurs invalides',true);return;}
+  const sacsV=stock['Sac']||{initial:0,dispo:0};
+  const diff=sacs-(sacsV.initial||0);
+  stock['Sac']={initial:sacs,dispo:Math.max(0,(sacsV.dispo||0)+diff)};
+  stockCfg={nbSacs:sacs,nbVill:vill,nbEngrais:engrais};
+  save(); renderStock(); renderHome(); toast('✅ Stock configuré !');
+}
+function renderStock(){
+  const sSac=stock['Sac']||{initial:0,dispo:0};
+  const nbEng=stockCfg.nbEngrais||0;
+  const engDist=rapports.reduce((a,r)=>a+(r.engrais||0),0);
+  const engDispo=Math.max(0,nbEng-engDist);
+  const sum=document.getElementById('stockSummary');
+  const sc=document.getElementById('stockSummaryContent');
+  if(sSac.initial>0||nbEng>0){
+    sum.style.display='block';
+    sc.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${sSac.initial>0?`<div style="flex:1;min-width:90px;background:rgba(20,38,18,.6);border-radius:10px;padding:11px;border:1px solid var(--border)"><div style="font-size:10px;color:var(--tx2);text-transform:uppercase;font-weight:700;margin-bottom:4px">🟢 Sacs</div><div style="font-size:18px;font-weight:800;color:var(--g1)">${sSac.dispo}</div><div style="font-size:11px;color:var(--tx2)">sur ${sSac.initial}</div></div>`:''}
+      ${nbEng>0?`<div style="flex:1;min-width:90px;background:rgba(20,38,18,.6);border-radius:10px;padding:11px;border:1px solid var(--border)"><div style="font-size:10px;color:var(--tx2);text-transform:uppercase;font-weight:700;margin-bottom:4px">🌿 Engrais</div><div style="font-size:18px;font-weight:800;color:var(--teal)">${engDispo}</div><div style="font-size:11px;color:var(--tx2)">sur ${nbEng} kg</div></div>`:''}
+    </div>`;
+  } else sum.style.display='none';
+  const sk=document.getElementById('stockSuiviCard');
+  if(!villages.length||!sSac.initial){sk.style.display='none';return;}
+  sk.style.display='block';
+  const search=(document.getElementById('stockSearch')?.value||'').toLowerCase();
+  const filt=search?villages.filter(v=>v.name.toLowerCase().includes(search)):villages;
+  document.getElementById('stockSuivi').innerHTML=filt.map(v=>{
+    const ok=suivi['Sac']?.[v.name];
+    const nR=rapports.filter(r=>r.village===v.name&&r.type==='Sac').reduce((a,r)=>a+(+r.qty||0),0);
+    return `<div class="vrow">
+      <div class="vcheck ${ok?'ok':''}" onclick="toggleSuivi('Sac','${esc(v.name)}')">${ok?'✓':''}</div>
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.name)}</div>${nR?`<div style="font-size:11px;color:var(--tx2);margin-top:1px">${nR} sac(s) livré(s)</div>`:''}</div>
+    </div>`;
+  }).join('');
+}
+function toggleSuivi(type,vname){
+  if(!suivi[type]) suivi[type]={};
+  suivi[type][vname]=!suivi[type][vname];
+  save(); renderStock();
+}
+function resetSuivi(){
+  suivi={}; save(); renderStock(); toast('✅ Suivi réinitialisé');
+}
+
+/* ══ CALENDRIER ════════════════════════════════════ */
+function renderCal(){
+  refreshDatalist();
+  const el=document.getElementById('planList');
+  if(!plans.length){
+    el.innerHTML='<div class="card" style="text-align:center;color:var(--tx2);padding:26px;font-size:13px">Aucune livraison planifiée.</div>';
+    return;
+  }
+  const now=today();
+  el.innerHTML=plans.map(p=>{
+    const past=p.date<now, soon=!past&&p.date<=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
+    return `<div class="card">
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:13px">${esc(p.village)}</div>
+          <div style="font-size:11px;color:var(--tx2);margin-top:2px">${fd(p.date)} · ${esc(p.type)} · ${p.qty} sacs</div>
+          ${p.note?`<div style="font-size:12px;color:#9aba8a;margin-top:3px">${esc(p.note)}</div>`:''}
+        </div>
+        <span class="badge" style="background:${past?'rgba(240,104,88,.1)':soon?'rgba(240,192,74,.1)':'rgba(126,224,64,.1)'};color:${past?'var(--red)':soon?'var(--gold)':'var(--g1)'}">
+          ${past?'Passée':soon?'Bientôt':'Planifiée'}
+        </span>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        ${!past?`<button class="sm btn-g" style="flex:1" onclick="planToForm(${p.id})">✅ Créer rapport</button>`:''}
+        <button class="sm btn-r" style="flex:1" onclick="delPlan(${p.id})">🗑️ Supprimer</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function addPlan(){
+  const v=document.getElementById('pVill').value.trim(), d=document.getElementById('pDate').value, q=parseInt(document.getElementById('pQty').value,10);
+  if(!v){toast('Entrez le village',true);return;} if(!d){toast('Choisissez une date',true);return;} if(!q||q<=0){toast('Quantité invalide',true);return;}
+  plans.unshift({id:Date.now(),village:v,date:d,type:document.getElementById('pType').value,qty:q,note:document.getElementById('pNote').value.trim()});
+  document.getElementById('pVill').value=''; document.getElementById('pDate').value=''; document.getElementById('pQty').value=''; document.getElementById('pNote').value='';
+  save(); renderCal(); toast('✅ Planifié !');
+}
+async function delPlan(id){
+  if(!await myConfirm('Supprimer cette livraison planifiée ?','Supprimer')) return;
+  plans=plans.filter(p=>p.id!==id); save(); renderCal(); toast('Supprimé');
+}
+function planToForm(id){
+  const p=plans.find(x=>x.id===id); if(!p) return;
+  nav('nouveau');
+  setTimeout(()=>{
+    document.getElementById('villTxt').value=p.village;
+    document.getElementById('fDate').value=p.date;
+    document.getElementById('fType').value=p.type;
+    document.getElementById('fQty').value=p.qty;
+    document.getElementById('fNote').value=p.note||'';
+    updateStockBadge();
+  },80);
+  toast('Formulaire pré-rempli');
+}
+
+/* ══ PROFIL ══════════════════════════════════════ */
+function loadProfil(){
+  document.getElementById('pNom').value=profil.nom||'';
+  document.getElementById('pPrenom').value=profil.prenom||'';
+  document.getElementById('pCni').value=profil.cni||'';
+  document.getElementById('pTel').value=profil.tel||'';
+  document.getElementById('pEmail').value=profil.email||'';
+  document.getElementById('pDdn').value=profil.ddn||'';
+  document.getElementById('pPoste').value=profil.poste||'';
+  document.getElementById('pRegion').value=profil.region||'';
+  document.getElementById('pOrg').value=profil.org||'';
+  const av=document.getElementById('profilAvatar');
+  if(profil.photo){av.innerHTML=`<img src="${profil.photo}" style="width:100%;height:100%;object-fit:cover"/>`;}
+  else {av.innerHTML='🧑';}
+  document.getElementById('profilAvatarNom').textContent=((profil.nom||'')+(profil.prenom?' '+profil.prenom:'')).trim()||'—';
+  document.getElementById('profilAvatarPoste').textContent=profil.poste||profil.org||'—';
+}
+function saveProfil(){
+  profil.nom=document.getElementById('pNom').value.trim();
+  profil.prenom=document.getElementById('pPrenom').value.trim();
+  profil.cni=document.getElementById('pCni').value.trim();
+  profil.tel=document.getElementById('pTel').value.trim();
+  profil.email=document.getElementById('pEmail').value.trim();
+  profil.ddn=document.getElementById('pDdn').value;
+  profil.poste=document.getElementById('pPoste').value.trim();
+  profil.region=document.getElementById('pRegion').value.trim();
+  profil.org=document.getElementById('pOrg').value.trim();
+  if(currentUser){ currentUser.nom=profil.nom; currentUser.prenom=profil.prenom; }
+  save(); renderHome(); loadProfil(); toast('✅ Profil sauvegardé !');
+}
+function updateProfilPhoto(inp){
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=e=>{ profil.photo=e.target.result; save(); loadProfil(); updateHeaderAvatar(); toast('✅ Photo mise à jour !'); }; r.readAsDataURL(f);
+}
+
+/* ══ MOT DE PASSE ════════════════════════════════ */
+let _appPwd='';
+function changePassword(){
+  const actuel=document.getElementById('pwdActuel').value;
+  const nouveau=document.getElementById('pwdNouveau').value;
+  const confirm2=document.getElementById('pwdConfirm').value;
+  if(_appPwd&&actuel!==_appPwd){toast('❌ Mot de passe actuel incorrect',true);return;}
+  if(!nouveau||nouveau.length<4){toast('❌ Le mot de passe doit faire au moins 4 caractères',true);return;}
+  if(nouveau!==confirm2){toast('❌ Les mots de passe ne correspondent pas',true);return;}
+  _appPwd=nouveau;
+  document.getElementById('pwdActuel').value='';
+  document.getElementById('pwdNouveau').value='';
+  document.getElementById('pwdConfirm').value='';
+  toast('✅ Mot de passe changé avec succès !');
+}
+
+/* ══ PARAMÈTRES ══════════════════════════════════ */
+async function dangerClear(what){
+  if(what==='rapports'){
+    if(!await myConfirm('Effacer TOUS les rapports ?\nCette action est irréversible.','Tout effacer')) return;
+    rapports=[]; save(); renderHome(); nav('home'); toast('✅ Rapports supprimés');
+  } else {
+    if(!await myConfirm('Réinitialiser COMPLÈTEMENT l\'app ?\nToutes les données seront perdues.','Réinitialiser','#f06858')) return;
+    location.reload();
+  }
+}
+
+/* ══ EXPORT ══════════════════════════════════════ */
+function exportCSV(){
+  if(!rapports.length){toast('Aucun rapport',true);return;}
+  const h=['Village','Date','Type','Quantité','Nb bénéficiaires','Noms','CNI','Tél','Signé','Photo','Note'];
+  const rows=rapports.map(r=>{
+    const bns=(r.benefs||[]);
+    return [r.village,r.date,r.type,r.qty,bns.length,bns.map(b=>`${b.nom} ${b.prenom}`).join('|'),bns.map(b=>b.cni||'').join('|'),bns.map(b=>b.tel||'').join('|'),bns.some(b=>b.sig)?'Oui':'Non',r.photo?'Oui':'Non',r.note||''];
+  });
+  const csv=[h,...rows].map(row=>row.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download='AgroLivraison_'+today()+'.csv'; a.click(); toast('✅ CSV exporté !');
+}
+async function exportExcel(){ exportCSV(); }
+
+/* ══ CORBEILLE ════════════════════════════════════ */
+function renderCorbeille(){
+  const el=document.getElementById('corbeilleList');
+  if(!corbeille.length){
+    el.innerHTML='<div class="card" style="text-align:center;color:var(--tx2);padding:38px 0"><div style="font-size:40px;margin-bottom:10px">🗑️</div>La corbeille est vide</div>';
+    return;
+  }
+  el.innerHTML=corbeille.map((b,i)=>`
+    <div class="card">
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:14px">👤 ${esc(b.nom)} ${esc(b.prenom)}</div>
+          ${b.cni?`<div style="font-size:12px;color:var(--tx2);margin-top:2px">CNI : ${esc(b.cni)}</div>`:''}
+          ${b.tel?`<div style="font-size:12px;color:var(--tx2)">Tél : ${esc(b.tel)}</div>`:''}
+          ${b.rapportVillage?`<div style="font-size:11px;color:var(--tx2);margin-top:3px">📍 Village : ${esc(b.rapportVillage)}</div>`:''}
+          <div style="font-size:10px;color:var(--tx3);margin-top:3px">Supprimé le ${fd(b.deletedAt?.slice(0,10)||today())}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
+          <button class="sm btn-g" onclick="restaurerBenef(${i})">↩️ Restaurer</button>
+          <button class="sm btn-r" onclick="supprimerDefinitivement(${i})">🗑️ Supprimer</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function restaurerBenef(i){
+  const b=corbeille.splice(i,1)[0];
+  benefs.push({nom:b.nom,prenom:b.prenom,cni:b.cni||'',tel:b.tel||'',ddn:b.ddn||'',photoRecto:b.photoRecto||null,photoVerso:b.photoVerso||null,sig:b.sig||null});
+  save(); renderCorbeille(); toast('✅ Bénéficiaire restauré dans le formulaire');
+}
+async function supprimerDefinitivement(i){
+  if(!await myConfirm('Supprimer définitivement ce bénéficiaire ?\nCette action est irréversible.','Supprimer')) return;
+  corbeille.splice(i,1); save(); renderCorbeille(); toast('Supprimé définitivement');
+}
+async function viderCorbeille(){
+  if(!corbeille.length){toast('La corbeille est déjà vide',true);return;}
+  if(!await myConfirm(`Supprimer définitivement les ${corbeille.length} bénéficiaire(s) ?\nCette action est irréversible.`,'Vider la corbeille')) return;
+  corbeille=[]; save(); renderCorbeille(); toast('✅ Corbeille vidée');
+}
+
+/* ══ AUTH ════════════════════════════════════════ */
+let _regPhotoB64=null;
+
+function showLogin(){
+  document.getElementById('authLogin').style.display='block';
+  document.getElementById('authRegister').style.display='none';
+}
+function showRegister(){
+  document.getElementById('authLogin').style.display='none';
+  document.getElementById('authRegister').style.display='block';
+  document.getElementById('authRegister').scrollTop=0;
+  window.scrollTo(0,0);
+}
+function togglePwd(id,btn){
+  const inp=document.getElementById(id);
+  if(inp.type==='password'){inp.type='text';btn.textContent='🙈';}
+  else{inp.type='password';btn.textContent='👁️';}
+}
+function previewRegPhoto(inp){
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=e=>{
+    _regPhotoB64=e.target.result;
+    const av=document.getElementById('regAvatarPreview');
+    av.innerHTML=`<img src="${_regPhotoB64}" style="width:100%;height:100%;object-fit:cover"/>`;
+  }; r.readAsDataURL(f);
+}
+function doRegister(){
+  const nom=document.getElementById('regNom').value.trim();
+  const prenom=document.getElementById('regPrenom').value.trim();
+  const cni=document.getElementById('regCni').value.trim();
+  const tel=document.getElementById('regTel').value.trim();
+  const email=document.getElementById('regEmail').value.trim().toLowerCase();
+  const ddn=document.getElementById('regDdn').value;
+  const poste=document.getElementById('regPoste').value.trim();
+  const pwd=document.getElementById('regPwd').value;
+  const pwd2=document.getElementById('regPwdConfirm').value;
+  const errEl=document.getElementById('regErr');
+  errEl.style.display='none';
+  const show=(msg)=>{errEl.textContent=msg;errEl.style.display='block';};
+  if(!nom) return show('Le nom est obligatoire.');
+  if(!prenom) return show('Le prénom est obligatoire.');
+  if(!cni) return show('Le numéro CNI est obligatoire.');
+  if(!tel) return show('Le numéro de téléphone est obligatoire.');
+  if(!email||!email.includes('@')) return show('Adresse email invalide.');
+  if(!ddn) return show('La date de naissance est obligatoire.');
+  if(!poste) return show('Le poste / fonction est obligatoire.');
+  if(!pwd||pwd.length<4) return show('Le mot de passe doit faire au moins 4 caractères.');
+  if(pwd!==pwd2) return show('Les mots de passe ne correspondent pas.');
+  currentUser={nom,prenom,cni,tel,email,ddn,poste,pwd,photo:_regPhotoB64||null};
+  profil={nom,prenom,cni,tel,email,ddn,poste,photo:_regPhotoB64||null,org:'',region:''};
+  _appPwd=pwd;
+  enterApp();
+}
+function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pwd=document.getElementById('loginPwd').value;
+  const errEl=document.getElementById('loginErr');
+  errEl.style.display='none';
+  const show=(msg)=>{errEl.textContent=msg;errEl.style.display='block';};
+  if(!currentUser) return show('Aucun compte enregistré. Veuillez d\'abord vous inscrire.');
+  if(email!==currentUser.email) return show('Email introuvable.');
+  if(pwd!==currentUser.pwd) return show('Mot de passe incorrect.');
+  profil={...profil,...currentUser};
+  enterApp();
+}
+function enterApp(){
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appWrap').classList.add('visible');
+  loadData();
+  // Restore profil from currentUser after loadData reset
+  if(currentUser){
+    profil={nom:currentUser.nom,prenom:currentUser.prenom,cni:currentUser.cni,tel:currentUser.tel,email:currentUser.email,ddn:currentUser.ddn,poste:currentUser.poste,photo:currentUser.photo||null,org:'',region:''};
+  }
+  refreshDatalist();
+  renderHome();
+  handleResize();
+  updateHeaderAvatar();
+}
+function doLogout(){
+  document.getElementById('appWrap').classList.remove('visible');
+  document.getElementById('authScreen').classList.remove('hidden');
+  rapports=[]; villages=[]; stock={}; plans=[]; stockCfg={}; suivi={}; corbeille=[];
+  benefs=[{nom:'',prenom:'',cni:'',tel:'',ddn:'',photoRecto:null,photoVerso:null,sig:null}];
+  gpsCoords=null; photoB64=null; filtVillIndex=-1;
+  showLogin();
+  document.getElementById('loginEmail').value='';
+  document.getElementById('loginPwd').value='';
+  document.getElementById('loginErr').style.display='none';
+}
+function updateHeaderAvatar(){
+  const av=document.getElementById('hdrAvatar');
+  if(!av) return;
+  if(profil.photo){av.innerHTML=`<img src="${profil.photo}" style="width:100%;height:100%;object-fit:cover"/>`;}
+  else{av.innerHTML='🧑';}
+}
+
+/* ══ INIT ══════════════════════════════════════════ */
+function bootApp(){
+  isDark=true;
+  document.body.classList.remove('light');
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded', bootApp);
+} else {
+  bootApp();
+}
+</script>
+</body>
+</html>
